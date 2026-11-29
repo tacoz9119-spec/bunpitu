@@ -739,7 +739,7 @@ html.ipad #docList.dlist button,html.ipad #histList.dlist button[data-k],html.ip
 .panel .sybox #syGo:hover{background:var(--pill)}
 .panel .sybox #syGo.off{color:var(--muted);opacity:.5}
 .lglinks{display:flex;gap:20px;align-items:center;margin-top:2px}
-.panel .lglinks button.lnk{align-self:auto}
+.panel .lglinks button.lnk{font-size:12px;color:var(--ink);align-self:auto}   /* Hongakiと同じく、リンクは文字の色（1.34） */
 /* PDFで書き出す：左に項目名、右に値の2列 */
 .frm{display:grid;grid-template-columns:92px 1fr;row-gap:14px;column-gap:12px;align-items:center;font-size:14px}
 .frm .ln{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
@@ -978,7 +978,7 @@ html.ipadapp #syncMark{display:inline-flex}
     <div class="pgroup">
       <h3>書体とバージョン</h3>
       <div class="small aux">画面の書体：Noto Serif JP・Noto Sans JP（SIL Open Font License 1.1）</div>
-      <div class="small aux" id="verLine">Version 1.33</div>
+      <div class="small aux" id="verLine">Version 1.34</div>
     </div>
   </div>
 </div>
@@ -3720,7 +3720,6 @@ async function openSync(){
   ta.blur(); $('syMsg').textContent=''; try{ await saveLocalNow(); }catch(e){}
   $('docsTitle').textContent=CFG?'ログイン':'同期';
   $('docsPanel').hidden=false; renderList();
-  if(CFG&&!uid) setTimeout(()=>{ const m=$('syMail'); if(m&&!m.value) m.focus(); },60);
 }
 /* 「その他」の同期の行（Version 1.31）：未ログインは「ログイン…」、ログイン中は「今すぐ同期」「ログアウト」 */
 function syncRows(){
