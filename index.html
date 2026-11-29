@@ -904,13 +904,6 @@ html.ipad #docList.dlist button,html.ipad #histList.dlist button[data-k],html.ip
         </div>
         <div class="small aux err" id="syMsg" role="status"></div>
       </div>
-      <div id="syncIn" class="sybox" hidden>
-        <div class="small aux">ログイン中：<b id="syEmail"></b><br>最後に同期した日時：<span id="syLast"></span></div>
-        <div class="pbtns">
-          <button id="syNow" type="button">今すぐ同期</button>
-          <button id="syLogout" type="button">ログアウト</button>
-        </div>
-      </div>
     </div>
   </div>
 </div>
@@ -976,7 +969,7 @@ html.ipad #docList.dlist button,html.ipad #histList.dlist button[data-k],html.ip
     <div class="pgroup">
       <h3>書体とバージョン</h3>
       <div class="small aux">画面の書体：Noto Serif JP・Noto Sans JP（SIL Open Font License 1.1）</div>
-      <div class="small aux" id="verLine">Version 1.31</div>
+      <div class="small aux" id="verLine">Version 1.32</div>
     </div>
   </div>
 </div>
@@ -986,6 +979,8 @@ html.ipad #docList.dlist button,html.ipad #histList.dlist button[data-k],html.ip
   <button id="pImport" type="button">テキストを読み込む</button>
   <button id="pBackup" type="button">バックアップを保存</button>
   <button id="pRestore" type="button">バックアップから読み込む</button>
+  <button id="syNow" type="button">今すぐ同期</button>
+  <button id="syLogout" type="button">ログアウト</button>
   <button id="pTxt" type="button">テキストで書き出す</button>
   <button id="pPdf" type="button">PDFで書き出す</button>
   <button id="pCopy" type="button">本文をコピー</button>
@@ -3199,8 +3194,8 @@ const fmtDate=t=>{ if(!t) return ''; const d=new Date(t); return `${d.getFullYea
 function refreshPanel(){ if(!$('docsPanel').hidden||!$('manPanel').hidden) renderList(); }
 function renderList(){
   /* 同期 */
-  $('syncOff').hidden=!!CFG; $('syncOut').hidden=!CFG||!!uid; $('syncIn').hidden=!CFG||!uid;
-  if(uid){ $('syEmail').textContent=userEmail; $('syLast').textContent=lastSync?fmtDate(lastSync):'まだ同期していません'; }
+  $('syncOff').hidden=!!CFG; $('syncOut').hidden=!CFG||!!uid;
+  if(uid&&!$('docsPanel').hidden) closeDP();
   /* 原稿の一覧 */
   const items=liveList();
   $('docList').innerHTML=items.map(x=>{
