@@ -674,6 +674,9 @@ html.ipad .mm .mrow,html.ipad .mm .mcho,html.ipad .mm .mcho button{height:40px;m
 .mm{width:max-content;max-width:calc(100vw - 16px)}
 /* 右端の枚数・文字数の表示（iPadのホーム画面のアプリで最上部に出す表示も含む）は、数字を太字にしない。色は少し濃いまま（Version 1.25） */
 .stats b,html #topInfo b,html.ipadapp #topInfo b{font-weight:400}
+/* 選ぶ項目の行の名前の欄は、幅の計算でも5.2emを確保する（Safariで見切れないように。Version 1.26） */
+.mm .mcho .mlb{width:5.2em;min-width:5.2em}
+.mm .mcho .mtb{flex:0 0 auto}
 </style>
 </head>
 <body>
@@ -872,7 +875,7 @@ html.ipad .mm .mrow,html.ipad .mm .mcho,html.ipad .mm .mcho button{height:40px;m
     <div class="pgroup">
       <h3>書体とバージョン</h3>
       <div class="small aux">画面の書体：Noto Serif JP・Noto Sans JP（SIL Open Font License 1.1）</div>
-      <div class="small aux" id="verLine">Version 1.25</div>
+      <div class="small aux" id="verLine">Version 1.26</div>
     </div>
   </div>
 </div>
@@ -3705,6 +3708,11 @@ function placeMenu(){
   const top=Math.round(Math.max(r.bottom,t.bottom)+6);
   m.style.top=top+'px'; m.style.maxHeight=(innerHeight-top-12)+'px';
   m.style.left='0px';
+  /* 幅は、いちばん長い行に合わせる。Safari（Macのウェブアプリ・iPad）は、選ぶ項目の行の名前の欄（5.2em）を幅の計算に入れず、
+     メニューが狭くなって右端が見切れるため、行の中身の幅を測り直して、足りなければ広げる（Version 1.26） */
+  m.style.width='';
+  const need=Math.ceil(Math.max(0,...[...m.children].map(c=>c.scrollWidth)));
+  if(need>m.clientWidth) m.style.width=Math.min(need+12,innerWidth-16)+'px';   /* 枠の2pxと、行の右の余白10pxを足す */
   const w=m.offsetWidth;
   m.style.left=Math.round(Math.max(8,Math.min(r.left-4,innerWidth-w-8)))+'px';
 }
