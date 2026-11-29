@@ -623,9 +623,9 @@ button.lnk,.panel button.lnk{min-height:0;padding:0;border:0;border-radius:0;bac
 #title{border-bottom-color:transparent}
 #title:hover{border-bottom-color:var(--edge)}
 #title:focus{border-bottom-color:var(--rule)}
-/* 同期の状態：題名のすぐ右に雲の記号で示す（同期済み・同期中・同期なし・エラー）。マウスを載せると文字で説明が出る。
+/* 同期の状態：右端の表示（換算・字数）の右に、6pxあけて雲の記号で示す（同期済み・同期中・同期なし・エラー）。マウスを載せると文字で説明が出る。
    右端には、枚数・字数の1行を残す（選んでいるときと文庫表示のときだけ、2行目に「選択中」「文庫◯ページ」を出す）。iPadのホーム画面のアプリは、これまでどおり画面の最上部に文字で出す */
-#syncMark{position:absolute;top:50%;left:0;transform:translateY(-50%);display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;color:var(--muted);cursor:default}   /* 位置は、題名の文字の右端に合わせて JS で決める */
+#syncMark{grid-column:2;grid-row:1;display:inline-flex;align-items:center;justify-content:center;width:18px;height:28px;color:var(--muted);cursor:default}   /* 右端の表示の右に6pxあけて置く（Version 1.23） */
 #syncMark svg{width:18px;height:18px}
 #syncMark .m{display:none}
 #syncMark[data-st="done"] .m-done,#syncMark[data-st="busy"] .m-busy,#syncMark[data-st="off"] .m-off,#syncMark[data-st="err"] .m-err{display:inline}
@@ -634,7 +634,10 @@ html:not(.ipadapp) #sSave{display:none}
 #sLine2>span:not([hidden])~span:not([hidden])::before{content:"・"}
 html:not(.ipadapp) #sLine2:not(:has(>#sSel:not([hidden]),>#sBk:not([hidden]))){display:none}
 html.ipadapp #syncMark{display:none}
-.stats{justify-content:center}
+/* 右端の表示：1行目（換算・字数）と2行目（選択中・文庫）を左の列に、雲の記号を右の列に並べる */
+html:not(.ipadapp) .stats{display:grid;grid-template-columns:auto auto;column-gap:6px;row-gap:2px;align-items:center;align-content:center;justify-items:end}
+.stats>span:not(#syncMark){grid-column:1}
+html:not(.ipadapp) .stats:has(#sSel:not([hidden]),#sBk:not([hidden])) #syncMark{grid-row:1 / span 2}   /* 2行目があるときは、2行の中央に置く */
 /* 幅の狭い画面：道具の帯が1行に収まるよう、題名の欄を少し狭める */
 @media (max-width:1240px){ html:not(.ipadapp) #title{flex-basis:15vw} .tools .sep{margin:0 3px} }
 @media (max-width:1100px){ html:not(.ipadapp) #title{flex-basis:8vw;min-width:72px} .tools{padding:4px 4px} }
@@ -645,7 +648,6 @@ html.ipadapp #syncMark{display:none}
 
 <header class="bar">
   <input id="title" type="text" placeholder="題名（未設定）" autocomplete="off" spellcheck="false" aria-label="題名">
-  <span id="syncMark" role="status" data-st="busy" aria-label="接続中…" title="接続中…"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 18.5h10.5a4 4 0 0 0 .4-7.98A6 6 0 0 0 6.3 9.6 4.5 4.5 0 0 0 7 18.5z"/><path class="m m-done" d="M9.5 14.2l1.8 1.8 3.4-3.6"/><path class="m m-busy" d="M9.3 14.6h.01M12 14.6h.01M14.7 14.6h.01" stroke-width="2.4"/><path class="m m-off" d="M3.5 3.5l17 17"/><path class="m m-err" d="M12 11.3v2.6M12 16.4h.01" stroke-width="2.2"/></svg></span>
   <div class="tools" id="tools">
     <div class="seg" role="group" aria-label="段落の書式">
       <button type="button" data-type="body" aria-pressed="false" title="本文（⌘1）">本文</button>
@@ -673,6 +675,7 @@ html.ipadapp #syncMark{display:none}
   <div class="stats" aria-live="polite">
     <span>換算<b id="sMai">0</b>枚・<b id="sNet">0</b>文字</span>
     <span id="sLine2"><span id="sSel" hidden>選択中 <b id="sSelNet">0</b>文字</span><span id="sBk" hidden>文庫<b id="sBkN">0</b>ページ</span><span id="sSave">接続中…</span></span>
+    <span id="syncMark" role="status" data-st="busy" aria-label="接続中…" title="接続中…"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 18.5h10.5a4 4 0 0 0 .4-7.98A6 6 0 0 0 6.3 9.6 4.5 4.5 0 0 0 7 18.5z"/><path class="m m-done" d="M9.5 14.2l1.8 1.8 3.4-3.6"/><path class="m m-busy" d="M9.3 14.6h.01M12 14.6h.01M14.7 14.6h.01" stroke-width="2.4"/><path class="m m-off" d="M3.5 3.5l17 17"/><path class="m m-err" d="M12 11.3v2.6M12 16.4h.01" stroke-width="2.2"/></svg></span>
   </div>
 </header>
 
@@ -792,7 +795,7 @@ html.ipadapp #syncMark{display:none}
       </div>
     </div>
     <div class="small aux">画面の書体：Noto Serif JP・Noto Sans JP（SIL Open Font License 1.1）</div>
-    <div class="small aux">Version 1.22</div>
+    <div class="small aux">Version 1.23</div>
   </div>
 </div>
 <div class="scrim" id="manPanel" hidden>
@@ -1099,7 +1102,7 @@ function setDoc(o){
   curId=o.id; title=o.t||''; doc=[...(o.d||'')]; types=(o.y||[]).slice();
   pids=(o.pids||[]).slice(); pidSeq=pids.reduce((m,x)=>Math.max(m,x),0);
   notes=Object.assign({},o.notes||{}); notesFor=null; pplFor=null;
-  caret=Math.max(0,Math.min(o.c|0,doc.length)); fixTypes(); titleIn.value=title; placeSyncMark();
+  caret=Math.max(0,Math.min(o.c|0,doc.length)); fixTypes(); titleIn.value=title;
   undo=[]; redo=[]; lastKind=''; anchor=null; docGen++; K=null;
 }
 const newId=()=>'m'+Date.now().toString(36)+Math.random().toString(36).slice(2,8);
@@ -2858,25 +2861,13 @@ $('lhSel').addEventListener('click',e=>{
   LH=parseFloat(b.dataset.lh); try{ localStorage.setItem('bunpitu-lh',String(LH)); }catch(err){}
   applyLookUI(); relayout();
 });
-/* 同期の雲の記号（Hongaki 1.61 と同じ）：題名の文字のすぐ右に置き、状態に合わせて記号を切り替える。
+/* 同期の雲の記号：右端の表示の右に置き、状態に合わせて記号を切り替える。
    記号は4通り（済み・作業中・同期なし・エラー）。マウスを載せると、状態の文字が出る */
-function placeSyncMark(){
-  const m=$('syncMark'); if(!m||document.documentElement.classList.contains('ipadapp')) return;
-  const titleMeasure=placeSyncMark.c||(placeSyncMark.c=document.createElement('canvas').getContext('2d'));   /* 起動の途中で呼ばれても使えるよう、初めて呼ばれたときに作る */
-  const cs=getComputedStyle(titleIn), bar=titleIn.parentElement.getBoundingClientRect(), r=titleIn.getBoundingClientRect();
-  titleMeasure.font=cs.fontWeight+' '+cs.fontSize+' '+cs.fontFamily;
-  const w=titleMeasure.measureText(titleIn.value||titleIn.placeholder).width;
-  m.style.left=Math.round(r.left-bar.left+Math.min(w,r.width)+4)+'px';
-}
 function setSyncMark(s,k){
   const m=$('syncMark'); if(!m) return;
   const st=k==='err'?'err':(s==='同期済み'||s==='保存済み')?'done':/同期なし|未ログイン|オフライン|この端末にのみ保存/.test(s)?'off':'busy';
   m.dataset.st=st; m.title=s; m.setAttribute('aria-label',s);
 }
-titleIn.addEventListener('input',placeSyncMark);
-window.addEventListener('resize',placeSyncMark);
-if(document.fonts&&document.fonts.ready) document.fonts.ready.then(placeSyncMark);
-placeSyncMark();
 /* 文庫表示の切り替え：切り替える前に見ていた位置（画面の上端にあった字）を、切り替えたあとも表示する */
 function setBunko(on,fmt){
   const at=topCharIdx();
