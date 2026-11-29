@@ -615,7 +615,7 @@ button.lnk,.panel button.lnk{min-height:0;padding:0;border:0;border-radius:0;bac
 @media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){--pill:#232A2C;--pillh:#30393B} }
 :root[data-theme="dark"]{--pill:#232A2C;--pillh:#30393B}
 .bar{padding-block:7px}
-.tools{flex:0 1 auto;margin:0 auto;background:var(--pill);border-radius:6px;padding:4px 8px;height:40px;box-sizing:border-box;gap:2px}
+.tools{flex:0 1 auto;margin:0 auto 0 0;background:var(--pill);border-radius:6px;padding:4px 8px;height:40px;box-sizing:border-box;gap:2px}
 .tools>button{border:0!important;background:transparent!important}
 .tools>button:not(:disabled):hover{background:var(--pillh)!important}
 .tools .sep{flex:0 0 1px;align-self:center;height:20px;margin:0 6px;background:var(--edge)}
@@ -641,6 +641,39 @@ html:not(.ipadapp) .stats:has(#sSel:not([hidden]),#sBk:not([hidden])) #syncMark{
 /* 幅の狭い画面：道具の帯が1行に収まるよう、題名の欄を少し狭める */
 @media (max-width:1240px){ html:not(.ipadapp) #title{flex-basis:15vw} .tools .sep{margin:0 3px} }
 @media (max-width:1100px){ html:not(.ipadapp) #title{flex-basis:8vw;min-width:72px} .tools{padding:4px 4px} }
+/* 道具の帯は、題名の欄のすぐ右から始める（Hongaki 1.64 と同じ。Version 1.24） */
+/* ===== 「原稿」「外見」「その他」のメニュー（Googleドキュメント風。Hongaki 1.64 と同じ。Version 1.24） =====
+   押したボタンの下に開く。行の高さは32px（iPadは指で押しやすいよう40px）、文字は14px、角丸は10px */
+.tools>button[aria-expanded="true"]{background:var(--pillh)!important}
+.mm{position:fixed;z-index:55;min-width:276px;max-width:min(420px,calc(100vw - 16px));overflow:auto;box-sizing:border-box;
+  background:var(--paper);color:var(--ink);border:1px solid var(--edge);border-radius:10px;
+  box-shadow:0 6px 24px rgba(0,0,0,.16),0 1px 3px rgba(0,0,0,.08);padding:6px 0;font-family:var(--f-ui);font-size:14px;
+  display:flex;flex-direction:column}
+.mm[hidden]{display:none}
+.mm button{font:inherit;color:inherit;background:transparent;border:0;border-radius:0;margin:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.mm .mrow{display:flex;align-items:center;height:32px;min-height:32px;padding:0 14px 0 8px;text-align:left;white-space:nowrap;width:100%;box-sizing:border-box}
+.mm .mrow:hover:not(:disabled),.mm .mrow:focus-visible{background:var(--pill);outline:0}
+.mm .mrow:disabled{color:var(--muted);opacity:.6;cursor:default}
+.mm .mck{flex:0 0 24px;text-align:center;font-size:13px}
+.mm .mlb{flex:1 1 auto;overflow:hidden;text-overflow:ellipsis}
+.mm .mhint{margin-left:16px;color:var(--muted);font-size:12px}
+.mm .mrow.danger{color:var(--accent)}
+.mm .msep{flex:0 0 1px;height:1px;background:var(--edge);margin:6px 0}
+.mm .mcap{height:26px;flex:0 0 26px;display:flex;align-items:flex-end;padding:0 14px 4px 32px;box-sizing:border-box;color:var(--muted);font-size:12px}
+.mm .mcho{display:flex;align-items:center;height:32px;flex:0 0 32px;padding:0 10px 0 32px}
+.mm .mcho .mlb{flex:0 0 5.2em}
+.mm .mcho .mtb{display:flex}
+.mm .mcho button{height:32px;display:inline-flex;align-items:center;padding:0 10px;color:var(--muted);border-bottom:2px solid transparent;box-sizing:border-box;white-space:nowrap}
+.mm .mcho button:hover{color:var(--ink)}
+.mm .mcho button:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.mm .mcho button[aria-checked="true"]{color:var(--ink);font-weight:700;border-bottom-color:var(--ink)}
+html.ipad .mm{min-width:300px}
+html.ipad .mm .mrow,html.ipad .mm .mcho,html.ipad .mm .mcho button{height:40px;min-height:40px;flex-basis:40px}
+.delq{font-size:14px;line-height:1.6}
+/* メニューの幅は、いちばん長い行に合わせて広げ、選ぶ項目の行が見切れないようにする（Version 1.25） */
+.mm{width:max-content;max-width:calc(100vw - 16px)}
+/* 右端の枚数・文字数の表示（iPadのホーム画面のアプリで最上部に出す表示も含む）は、数字を太字にしない。色は少し濃いまま（Version 1.25） */
+.stats b,html #topInfo b,html.ipadapp #topInfo b{font-weight:400}
 </style>
 </head>
 <body>
@@ -660,9 +693,9 @@ html:not(.ipadapp) .stats:has(#sSel:not([hidden]),#sBk:not([hidden])) #syncMark{
     <button id="bUndo" class="ico" type="button" disabled aria-label="元に戻す" title="元に戻す"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg></button>
     <button id="bRedo" class="ico" type="button" disabled aria-label="やり直す" title="やり直す"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 14 5-5-5-5"/><path d="M20 9H9.5a5.5 5.5 0 0 0 0 11H13"/></svg></button>
     <span class="sep"></span>
-    <button id="bMan" type="button">原稿</button>
-    <button id="bLook" type="button">外見</button>
-    <button id="bDocs" type="button">その他</button>
+    <button id="bMan" type="button" aria-haspopup="menu" aria-expanded="false">原稿</button>
+    <button id="bLook" type="button" aria-haspopup="menu" aria-expanded="false">外見</button>
+    <button id="bDocs" type="button" aria-haspopup="menu" aria-expanded="false">その他</button>
     <span class="sep"></span>
     <button id="pgUp1" class="ico pg" type="button" aria-label="1ページ戻る" title="1ページ戻る"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 15 6-6 6 6"/></svg></button>
     <button id="pgUp10" class="ico pg" type="button" aria-label="10ページ戻る" title="10ページ戻る"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 12 6-6 6 6"/><path d="m6 18 6-6 6 6"/></svg></button>
@@ -752,29 +785,8 @@ html:not(.ipadapp) .stats:has(#sSel:not([hidden]),#sBk:not([hidden])) #syncMark{
 <button id="bFocusOff" type="button" aria-label="集中モードを終える" title="集中モードを終える"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4v5H4"/><path d="M15 4v5h5"/><path d="M9 20v-5H4"/><path d="M15 20v-5h5"/></svg></button>
 <div class="scrim" id="docsPanel" hidden>
   <div class="panel" role="dialog" aria-labelledby="docsTitle">
-    <div class="phead"><h2 id="docsTitle">その他</h2><button id="pClose" type="button">閉じる</button></div>
-    <div class="pgroup">
-      <h3>書き出し</h3>
-      <div class="pbtns">
-        <button id="pPdf" type="button">PDFで書き出す</button>
-        <button id="pTxt" type="button">テキストで書き出す</button>
-        <button id="pCopy" type="button">本文をコピー</button>
-      </div>
-      <div class="small" id="exportNote">テキストでは、ルビを「親文字（よみ）」の形にし、傍点の記号は外します。iPadでは共有の画面が開くので、「“ファイル”に保存」などを選んでください。</div>
-    </div>
-    <div class="pgroup">
-      <h3>表紙・登場人物表・あらすじ（この原稿）</h3>
-      <label class="chk"><input type="checkbox" id="pCover"> 表紙を付ける（題名をページ中央に縦書き）</label>
-      <label class="chk"><input type="checkbox" id="pCast"> 登場人物表のページを付ける</label>
-      <label class="chk"><input type="checkbox" id="pSyn"> あらすじのページを付ける</label>
-      <div class="small">表紙・登場人物表・あらすじの順に本文の前に置き、それぞれ新しいページから始めます。エディターでは本文の前に表示され、そこで書き込めます。PDFではページ番号を付けず、文字数と原稿用紙換算の枚数にも数えません。登場人物表は、人物パネルの「人物一覧」と連動します。あらすじを外すと、その内容も消えます（「元に戻す」で戻せます）。</div>
-    </div>
-    <div class="pgroup">
-      <h3>書き方</h3>
-      <div class="small">ルビは「｜親文字《よみ》」、傍点は「《《傍点を付ける文字》》」の形で原稿に入ります。この形を直接入力しても、ルビや傍点になります。文字数と原稿用紙換算の枚数には、改行とこれらの記号・読み仮名は入りません。</div>
-    </div>
+    <div class="phead"><h2 id="docsTitle">同期</h2><button id="pClose" type="button">閉じる</button></div>
     <div class="pgroup" id="syncGroup">
-      <h3>同期</h3>
       <div class="small" id="syncOff" hidden>同期の設定（firebase-config.js）がまだのため、原稿はこの端末にだけ保存されます。</div>
       <div id="syncOut" class="sybox" hidden>
         <div class="small">ログインすると、ほかの端末と同期します。</div>
@@ -794,39 +806,98 @@ html:not(.ipadapp) .stats:has(#sSel:not([hidden]),#sBk:not([hidden])) #syncMark{
         </div>
       </div>
     </div>
-    <div class="small aux">画面の書体：Noto Serif JP・Noto Sans JP（SIL Open Font License 1.1）</div>
-    <div class="small aux">Version 1.23</div>
   </div>
 </div>
 <div class="scrim" id="manPanel" hidden>
   <div class="panel" role="dialog" aria-labelledby="manTitle">
-    <div class="phead"><h2 id="manTitle">原稿</h2><button id="mpClose" type="button">閉じる</button></div>
+    <div class="phead"><h2 id="manTitle">原稿を開く</h2><button id="mpClose" type="button">閉じる</button></div>
     <div class="pgroup" id="docsGroup">
       <div class="hrow"><h3>保存した原稿</h3><button id="pNew" type="button" class="addnew">＋新規</button></div>
-      <div class="pbtns">
-        <button id="pImport" type="button">テキストを読み込む</button>
-      </div>
       <ul id="docList"></ul>
-      <div class="pbtns">
-        <button id="pHist" type="button">以前の版</button>
-        <button id="pDelete" type="button" class="danger">この原稿を削除</button>
-        <span class="pbtns" id="pDelConfirm" hidden>
-          <button id="pDelYes" type="button" class="solid">削除する</button>
-          <button id="pDelNo" type="button">やめる</button>
-        </span>
-      </div>
-      <div class="small">原稿はこの端末の中に保存され、ログインしていれば同期用のサーバー（Firebase）にも送られます。読み込んだテキストは新しい原稿として追加され、「第一章」「プロローグ」などで始まる行は見出しになります。人物とメモはテキストには書き出されません。</div>
     </div>
+  </div>
+</div>
+<div class="scrim" id="bakPanel" hidden>
+  <div class="panel" role="dialog" aria-labelledby="bakTitle">
+    <div class="phead"><h2 id="bakTitle">バックアップ</h2><button id="bkClose" type="button">閉じる</button></div>
     <div class="pgroup">
-      <h3>バックアップ</h3>
       <div class="pbtns">
         <button id="pBackup" type="button">すべての原稿をバックアップ</button>
         <button id="pRestore" type="button">バックアップから読み込む</button>
       </div>
-      <div class="small">人物とメモも含めて、すべての原稿を1つのファイル（.json）に保存します。読み込むと、原稿が追加されます（同じ内容の原稿は追加しません）。</div>
+      <div class="small" id="bakNote">人物とメモも含めて、すべての原稿を1つのファイル（.json）に保存します。読み込むと、原稿が追加されます（同じ内容の原稿は追加しません）。</div>
     </div>
-      </div>
+  </div>
 </div>
+<div class="scrim" id="delPanel" hidden>
+  <div class="panel" role="dialog" aria-labelledby="delTitle">
+    <div class="phead"><h2 id="delTitle">この原稿を削除</h2><button id="dlClose" type="button">閉じる</button></div>
+    <div class="pgroup">
+      <div class="delq">「<span id="delName"></span>」を削除しますか？</div>
+      <div class="pbtns">
+        <button id="pDelYes" type="button" class="solid">削除する</button>
+        <button id="pDelNo" type="button">やめる</button>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="scrim" id="helpPanel" hidden>
+  <div class="panel" role="dialog" aria-labelledby="helpTitle">
+    <div class="phead"><h2 id="helpTitle">ヘルプ</h2><button id="hpClose" type="button">閉じる</button></div>
+    <div class="pgroup">
+      <h3>原稿の保存</h3>
+      <div class="small" id="saveNote">原稿はこの端末の中に保存され、ログインしていれば同期用のサーバー（Firebase）にも送られます。「テキストを読み込む」で読み込んだテキストは新しい原稿として追加され、「第一章」「プロローグ」などで始まる行は見出しになります。</div>
+    </div>
+    <div class="pgroup">
+      <h3>書き出し</h3>
+      <div class="small" id="exportNote">テキストでは、ルビを「親文字（よみ）」の形にし、傍点の記号は外します。人物とメモはテキストには書き出されません。iPadでは共有の画面が開くので、「“ファイル”に保存」などを選んでください。</div>
+      <div class="small">PDFの字数・行数・書体・文字の大きさ・余白は、「PDFで書き出す…」で開くボックスで決めます。この設定は、原稿ごとに記憶されます。</div>
+    </div>
+    <div class="pgroup">
+      <h3>書き方</h3>
+      <div class="small">ルビは「｜親文字《よみ》」、傍点は「《《傍点を付ける文字》》」の形で原稿に入ります。この形を直接入力しても、ルビや傍点になります。文字数と原稿用紙換算の枚数には、改行とこれらの記号・読み仮名は入りません。</div>
+    </div>
+    <div class="pgroup">
+      <h3>表紙・登場人物表・あらすじ</h3>
+      <div class="small">表紙は、題名をページ中央に縦書きで置きます。</div>
+      <div class="small">表紙・登場人物表・あらすじの順に本文の前に置き、それぞれ新しいページから始めます。エディターでは本文の前に表示され、そこで書き込めます。PDFではページ番号を付けず、文字数と原稿用紙換算の枚数にも数えません。登場人物表は、人物パネルの「人物一覧」と連動します。あらすじを外すと、その内容も消えます（「元に戻す」で戻せます）。</div>
+      <div class="small">これらの設定は、原稿ごとに記憶されます。</div>
+    </div>
+    <div class="pgroup">
+      <h3>外見</h3>
+      <div class="small">字詰めは、1行の字数と1ページの行数を決めます。1ページの行数を空欄にすると、画面の幅に入るだけの行数になります。</div>
+      <div class="small">文庫表示は、文庫本と同じ縦横比のページを、見開きで表示します。字詰めはどの端末でも同じです。文庫表示のあいだは、左パネルを隠します。</div>
+      <div class="small">外見の設定は、この端末に記憶されます。</div>
+    </div>
+    <div class="pgroup">
+      <h3>書体とバージョン</h3>
+      <div class="small aux">画面の書体：Noto Serif JP・Noto Sans JP（SIL Open Font License 1.1）</div>
+      <div class="small aux" id="verLine">Version 1.25</div>
+    </div>
+  </div>
+</div>
+<!-- メニューの項目が操作する部品（画面には出さない） -->
+<div id="stash" hidden>
+  <button id="pImport" type="button">テキストを読み込む</button>
+  <button id="pTxt" type="button">テキストで書き出す</button>
+  <button id="pPdf" type="button">PDFで書き出す</button>
+  <button id="pCopy" type="button">本文をコピー</button>
+  <button id="pHist" type="button">以前の版</button>
+  <button id="pDelete" type="button">この原稿を削除</button>
+  <span id="pDelConfirm" hidden></span>
+  <input type="checkbox" id="pCover">
+  <input type="checkbox" id="pCast">
+  <input type="checkbox" id="pSyn">
+  <input type="checkbox" id="pPno" checked>
+  <input type="checkbox" id="pBunko">
+  <div id="lhSel"><button type="button" data-lh="1.6" aria-pressed="false">狭め</button><button type="button" data-lh="1.75" aria-pressed="false">標準</button><button type="button" data-lh="1.9" aria-pressed="false">広め</button></div>
+  <div id="fontSel"><button type="button" data-font="mincho" aria-pressed="false">明朝体</button><button type="button" data-font="gothic" aria-pressed="false">ゴシック体</button></div>
+  <div id="weightSel"><button type="button" data-weight="light" aria-pressed="false">細め</button><button type="button" data-weight="regular" aria-pressed="false">標準</button><button type="button" data-weight="medium" aria-pressed="false">太め</button></div>
+  <div id="bkSel"><button type="button" data-bk="38x16" aria-pressed="false">38字×16行</button><button type="button" data-bk="39x17" aria-pressed="false">39字×17行</button><button type="button" data-bk="40x17" aria-pressed="false">40字×17行</button></div>
+  <div id="bkNote"></div>
+  <div id="themeSel"><button type="button" data-theme="auto" aria-pressed="false">端末に合わせる</button><button type="button" data-theme="light" aria-pressed="false">ライト</button><button type="button" data-theme="dark" aria-pressed="false">ダーク</button></div>
+</div>
+<div id="topMenu" class="mm" role="menu" hidden></div>
 <div class="scrim" id="histPanel" hidden>
   <div class="panel" role="dialog" aria-labelledby="histTitle">
     <div class="phead"><h2 id="histTitle">以前の版</h2><button id="hClose" type="button">閉じる</button></div>
@@ -906,61 +977,20 @@ html:not(.ipadapp) .stats:has(#sSel:not([hidden]),#sBk:not([hidden])) #syncMark{
       <div class="pdres" id="pdRes" role="status"></div>
       <div class="pbtns" id="pdFixBox" hidden><button id="pdFix" type="button"></button></div>
     </div>
-    <div class="small">用紙はA4横置きです。ページ番号は、本文の各ページの下の中央に入ります。改ページを入れたところからは、新しいページに続けます。表紙・登場人物表・あらすじのページは「その他」で付けられます。この画面の設定は、原稿ごとに覚えます。</div>
+    <div class="small">用紙はA4横置きです。ページ番号は、本文の各ページの下の中央に入ります。改ページを入れたところからは、新しいページに続けます。表紙・登場人物表・あらすじのページは、「その他」のメニューで付けられます。この画面の設定は、原稿ごとに覚えます。</div>
     <div class="pbtns pdgo"><button id="pdCancel" type="button">やめる</button><button id="pdMake" type="button" class="solid">PDFを作る</button></div>
   </div>
 </div>
 <div class="scrim" id="lookPanel" hidden>
   <div class="panel" role="dialog" aria-labelledby="lookTitle">
-    <div class="phead"><h2 id="lookTitle">外見</h2><button id="lpClose" type="button">閉じる</button></div>
+    <div class="phead"><h2 id="lookTitle">字詰め</h2><button id="lpClose" type="button">閉じる</button></div>
     <div class="pgroup">
-      <h3>字詰め（この端末）</h3>
       <div class="nrow">
         <label class="num">1行<input id="lkRows" type="number" min="10" max="60" step="1" inputmode="numeric" aria-label="1行の字数">字</label>
         <label class="num">1ページ<input id="lkPer" type="number" min="4" max="60" step="1" inputmode="numeric" placeholder="自動" aria-label="1ページの行数">行</label>
       </div>
       <div class="small" id="lkNote"></div>
     </div>
-    <div class="pgroup">
-      <h3>行間（この端末）</h3>
-      <div class="pbtns" id="lhSel" role="group" aria-label="行間">
-        <button type="button" data-lh="1.6" aria-pressed="false">狭め</button>
-        <button type="button" data-lh="1.75" aria-pressed="false">標準</button>
-        <button type="button" data-lh="1.9" aria-pressed="false">広め</button>
-      </div>
-    </div>
-    <div class="pgroup">
-      <h3>書体と太さ</h3>
-      <div class="pbtns" id="fontSel" role="group" aria-label="書体">
-        <button type="button" data-font="mincho" aria-pressed="false">明朝体</button>
-        <button type="button" data-font="gothic" aria-pressed="false">ゴシック体</button>
-      </div>
-      <div class="pbtns" id="weightSel" role="group" aria-label="文字の太さ">
-        <button type="button" data-weight="light" aria-pressed="false">細め</button>
-        <button type="button" data-weight="regular" aria-pressed="false">標準</button>
-        <button type="button" data-weight="medium" aria-pressed="false">太め</button>
-      </div>
-    </div>
-    <div class="pgroup">
-      <h3>ページ</h3>
-      <label class="chk"><input type="checkbox" id="pPno" checked> ページ番号を表示する</label>
-      <label class="chk"><input type="checkbox" id="pBunko"> 文庫表示にする</label>
-      <div class="pbtns" id="bkSel" role="group" aria-label="文庫の字詰め" hidden>
-        <button type="button" data-bk="38x16" aria-pressed="false">38字×16行</button>
-        <button type="button" data-bk="39x17" aria-pressed="false">39字×17行</button>
-        <button type="button" data-bk="40x17" aria-pressed="false">40字×17行</button>
-      </div>
-      <div class="small" id="bkNote" hidden>文庫本と同じ縦横比のページを、見開きで表示します。字詰めはどの端末でも同じです。文庫表示のあいだは、左パネルを隠します。</div>
-    </div>
-    <div class="pgroup">
-      <h3>配色</h3>
-      <div class="pbtns" id="themeSel" role="group" aria-label="配色">
-        <button type="button" data-theme="auto" aria-pressed="false">端末の設定に合わせる</button>
-        <button type="button" data-theme="light" aria-pressed="false">ライト</button>
-        <button type="button" data-theme="dark" aria-pressed="false">ダーク</button>
-      </div>
-    </div>
-    <div class="small">外見の設定は、この端末に記憶されます。</div>
   </div>
 </div>
 <div class="scrim" id="rubyPanel" hidden>
@@ -3582,6 +3612,162 @@ let showLint=true;
 try{ localStorage.removeItem('bunpitu-lint'); }catch(e){}
 function applyLint(){ document.documentElement.classList.toggle('nolint',!showLint); drawLint(); }
 applyLint();
+/* ---------- 「原稿」「外見」「その他」のメニュー（Googleドキュメント風。Hongaki 1.64 と同じ作り。Version 1.24） ----------
+   ・押したボタンの下に開く。Mac と iPad で同じ作り（iPadは行を高くする）
+   ・操作の項目：押すと実行して閉じる。「…」の付いた項目は、ボックスを開く
+   ・選ぶ項目（下線のタブ）と、✓で切り替える項目：押してもメニューは閉じない
+   ・実際の処理は、画面に出さない部品（#stash）のボタンやチェックボックスを押して行う
+   ・ウェブアプリ版（端末に保存＋同期）とアーティファクト版（Claudeのサーバーに保存）の両方で動くように、
+     片方にしかない関数は typeof で確かめてから使う */
+const IS_WEB=typeof liveList==='function';
+const prepMenu=async()=>{ if(IS_WEB){ try{ await saveLocalNow(); }catch(e){} } };
+function recentDocs(){
+  if(IS_WEB) return liveList().slice(0,3).map(x=>({id:x.id,t:x.id===curId?title:x.title}));
+  if(typeof list!=='undefined'&&mode==='server') return list.slice(0,3).map(x=>({id:x.id,t:x.id===curId?title:x.title}));
+  return [];
+}
+async function openMan(){
+  ta.blur(); if(IS_WEB){ try{ await saveLocalNow(); }catch(e){} }
+  $('manPanel').hidden=false; renderList();
+  if(!IS_WEB&&mode==='server'){ try{ await flushSync(); await refreshList(); }catch(e){} renderList(); }
+}
+async function openSync(){ ta.blur(); $('syMsg').textContent=''; try{ await saveLocalNow(); }catch(e){} $('docsPanel').hidden=false; renderList(); }
+const syncHint=()=>!CFG?'同期なし':(uid?'ログイン中':'未ログイン');
+const MENUS={
+  bMan:()=>{
+    const R=recentDocs();
+    return [
+      {act:'pNew',label:'新しい原稿'},
+      {open:openMan,label:'原稿を開く…'},
+      {act:'pImport',label:'テキストを読み込む…'},
+      ...(R.length?[{cap:'最近の原稿'},...R.map(x=>({doc:x.id,label:x.t||'無題',on:x.id===curId}))]:[]),
+      '-',
+      {act:'pTxt',label:'テキストで書き出す'},
+      {act:'pPdf',label:'PDFで書き出す…'},
+      {act:'pCopy',label:'本文をコピー'},
+      '-',
+      {act:'pHist',label:'以前の版…'},
+      {open:()=>{ ta.blur(); $('bakPanel').hidden=false; },label:'バックアップ…'},
+      '-',
+      {open:()=>{ ta.blur(); $('delName').textContent=title||'無題'; $('delPanel').hidden=false; },label:'この原稿を削除…',danger:true}
+    ];
+  },
+  bLook:()=>[
+    {open:()=>{ ta.blur(); applyLookUI(); $('lookPanel').hidden=false; },label:'字詰め…'},
+    {group:'lhSel',label:'行間'},
+    {group:'fontSel',label:'書体'},
+    {group:'weightSel',label:'太さ'},
+    '-',
+    {chk:'pPno',label:'ページ番号'},
+    {chk:'pBunko',label:'文庫表示'},
+    ...(BUNKO?[{group:'bkSel',label:'文庫'}]:[]),
+    '-',
+    {group:'themeSel',label:'配色'}
+  ],
+  bDocs:()=>[
+    {chk:'pCover',label:'表紙'},
+    {chk:'pCast',label:'登場人物表'},
+    {chk:'pSyn',label:'あらすじ'},
+    '-',
+    ...(IS_WEB?[{open:openSync,label:'同期…',hint:syncHint()}]:[]),
+    {open:()=>{ ta.blur(); renderList(); $('helpPanel').hidden=false; },label:'ヘルプ…'}
+  ]
+};
+let menuFor=null, menuItems=[], menuWasEditing=false;
+function closeMenu(back){
+  if(!menuFor) return;
+  const b=$(menuFor); b.setAttribute('aria-expanded','false');
+  menuFor=null; $('topMenu').hidden=true; $('topMenu').innerHTML='';
+  if(back==='btn') b.focus({preventScroll:true});
+  else if(back==='text'&&menuWasEditing) ta.focus({preventScroll:true});
+}
+function drawMenu(){
+  const m=$('topMenu');
+  menuItems=MENUS[menuFor]();
+  m.innerHTML=menuItems.map((it,i)=>{
+    if(it==='-') return '<div class="msep" role="separator"></div>';
+    if(it.cap) return `<div class="mcap">${esc(it.cap)}</div>`;
+    if(it.group){
+      const bs=[...$(it.group).querySelectorAll('button')];
+      return `<div class="mcho${it.wide?' wide':''}" role="group" aria-label="${esc(it.label)}"><span class="mlb">${esc(it.label)}</span><span class="mtb">`+
+        bs.map((b,k)=>{ const on=b.getAttribute('aria-pressed')==='true'; return `<button type="button" role="menuitemradio" aria-checked="${on}" data-i="${i}" data-k="${k}">${esc(b.textContent)}</button>`; }).join('')+'</span></div>';
+    }
+    let ck='', role='menuitem', dis=false;
+    if(it.chk){ const c=$(it.chk); role='menuitemcheckbox'; ck=c.checked?'✓':''; dis=c.disabled; }
+    else if(it.doc) ck=it.on?'✓':'';
+    else if(it.act) dis=$(it.act).disabled;
+    return `<button type="button" class="mrow${it.danger?' danger':''}${it.doc?' mdoc':''}" role="${role}"${it.chk?` aria-checked="${!!ck}"`:''}${dis?' disabled':''} data-i="${i}">`+
+      `<span class="mck">${ck}</span><span class="mlb">${esc(it.label)}</span>${it.hint?`<span class="mhint">${esc(it.hint)}</span>`:''}</button>`;
+  }).join('');
+}
+function placeMenu(){
+  const m=$('topMenu'), r=$(menuFor).getBoundingClientRect(), t=$('tools').getBoundingClientRect();
+  const top=Math.round(Math.max(r.bottom,t.bottom)+6);
+  m.style.top=top+'px'; m.style.maxHeight=(innerHeight-top-12)+'px';
+  m.style.left='0px';
+  const w=m.offsetWidth;
+  m.style.left=Math.round(Math.max(8,Math.min(r.left-4,innerWidth-w-8)))+'px';
+}
+/* メニューを開く前に、チェックの状態などを今の原稿と設定に合わせる */
+function syncMenuState(){
+  try{ renderList(); }catch(e){}
+  try{ syncFrontChecks(); }catch(e){}
+  try{ applyLookUI(); }catch(e){}
+}
+async function openMenu(id,byKey){
+  if(menuFor===id){ closeMenu('text'); return; }
+  if(menuFor) closeMenu();
+  menuWasEditing=wasEditing;
+  ta.blur();
+  closeCtx();
+  await prepMenu();
+  syncMenuState();
+  menuFor=id; $(id).setAttribute('aria-expanded','true');
+  drawMenu(); $('topMenu').hidden=false; placeMenu();
+  if(byKey){ const f=$('topMenu').querySelector('button:not(:disabled)'); if(f) f.focus(); }
+}
+/* 「原稿」「外見」「その他」のボタンは、これまでのボックスを開く処理より先に受け取り、メニューを開く */
+window.addEventListener('click',e=>{
+  const b=e.target.closest&&e.target.closest('#bMan,#bLook,#bDocs'); if(!b) return;
+  e.stopPropagation(); e.preventDefault();
+  openMenu(b.id,e.detail===0);
+},true);
+$('topMenu').addEventListener('click',async e=>{
+  const b=e.target.closest('button'); if(!b||b.disabled) return;
+  const it=menuItems[+b.dataset.i]; if(!it) return;
+  if(it.group){ $(it.group).querySelectorAll('button')[+b.dataset.k].click(); syncMenuState(); drawMenu(); placeMenu(); const n=$('topMenu').querySelector(`[data-i="${b.dataset.i}"][data-k="${b.dataset.k}"]`); if(n&&e.detail===0) n.focus(); return; }
+  if(it.chk){ $(it.chk).click(); syncMenuState(); drawMenu(); placeMenu(); const n=$('topMenu').querySelector(`.mrow[data-i="${b.dataset.i}"]`)||$('topMenu').querySelector(`[data-i="${b.dataset.i}"]`); if(n&&e.detail===0) n.focus(); return; }
+  closeMenu();
+  if(it.act) $(it.act).click();
+  else if(it.open) await it.open();
+  else if(it.doc){ if(it.doc!==curId){ closeDP(); await openDoc(it.doc); } else if(menuWasEditing) ta.focus({preventScroll:true}); }
+});
+$('topMenu').addEventListener('mousedown',e=>{ if(e.target.closest('button')) e.preventDefault(); });
+document.addEventListener('pointerdown',e=>{
+  if(menuFor&&!e.target.closest('#topMenu')&&!e.target.closest('#'+menuFor)&&!e.target.closest('#bMan,#bLook,#bDocs')) closeMenu();
+},true);
+window.addEventListener('keydown',e=>{
+  if(!menuFor) return;
+  if(e.key==='Escape'){ e.preventDefault(); e.stopPropagation(); closeMenu('btn'); return; }
+  if(e.key==='ArrowDown'||e.key==='ArrowUp'){
+    const bs=[...$('topMenu').querySelectorAll('button:not(:disabled)')]; if(!bs.length) return;
+    e.preventDefault(); e.stopPropagation();
+    const k=bs.indexOf(document.activeElement);
+    const n=k<0?(e.key==='ArrowDown'?0:bs.length-1):(k+(e.key==='ArrowDown'?1:-1)+bs.length)%bs.length;
+    bs[n].focus();
+  }
+  if(e.key==='Tab') closeMenu();
+},true);
+window.addEventListener('resize',()=>{ if(menuFor) closeMenu(); });
+/* ボックスの「閉じる」と、外側を押したときの閉じ方 */
+[['bakPanel','bkClose'],['delPanel','dlClose'],['helpPanel','hpClose']].forEach(([p,c])=>{
+  $(c).addEventListener('click',()=>$(p).hidden=true);
+  $(p).addEventListener('click',e=>{ if(e.target===$(p)) $(p).hidden=true; });
+});
+/* 削除のボックス：「削除する」「やめる」のどちらでもボックスを閉じる（削除の処理は、これまでの「削除する」のボタンの処理が行う） */
+$('pDelYes').addEventListener('click',()=>{ $('delPanel').hidden=true; });
+$('pDelNo').addEventListener('click',()=>{ $('delPanel').hidden=true; });
+
 /* ---------- 起動 ---------- */
 async function boot(){
   try{ idb=await idbOpen(); }catch(e){ idb=null; saveErr='local'; }
