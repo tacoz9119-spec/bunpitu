@@ -632,7 +632,6 @@ button.lnk,.panel button.lnk{min-height:0;padding:0;border:0;border-radius:0;bac
 html:not(.ipadapp) #sSave{display:none}
 #sLine2>span:not([hidden])~span:not([hidden])::before{content:"・"}
 html:not(.ipadapp) #sLine2:not(:has(>#sSel:not([hidden]),>#sBk:not([hidden]))){display:none}
-html.ipadapp #syncMark{display:none}
 /* 右端の表示：1行目（換算・字数）と2行目（選択中・文庫）を左の列に、雲の記号を右の列に並べる */
 html:not(.ipadapp) .stats{display:grid;grid-template-columns:auto auto;column-gap:6px;row-gap:2px;align-items:center;align-content:center;justify-items:end}
 .stats>span:not(#syncMark){grid-column:1}
@@ -780,6 +779,16 @@ html.ipad #docList.dlist button,html.ipad #histList.dlist button[data-k],html.ip
 .rbpop button.lnk{min-height:0;padding:0;border:0;background:transparent;color:var(--accent);text-decoration:underline;font-size:12px;cursor:pointer}
 @media (prefers-color-scheme: dark){ :root:not([data-theme="light"]) .rbpop{box-shadow:0 6px 24px rgba(0,0,0,.5)} }
 :root[data-theme="dark"] .rbpop{box-shadow:0 6px 24px rgba(0,0,0,.5)}
+
+/* ---------- iPadのアプリ：上の余白の表示と雲のアイコン（Version 1.33） ----------
+   上の余白：右端に「選択中・文庫のページ数」と「換算の枚数・文字数」（中央は今いる章のまま）。保存の状態の文字は出さない。
+   保存・同期の状態は、タイトルから集中モードまでの帯の右端に、Mac と同じ雲のアイコンで示す（Kousei・Tebikae と同じ） */
+html.ipadapp #sSave{display:none}
+html.ipadapp #tiRight{display:flex;justify-content:flex-end;align-items:center;gap:12px;white-space:nowrap}
+html.ipadapp #tiRight>span{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis}
+html.ipadapp #sLine2:not(:has(>#sSel:not([hidden]),>#sBk:not([hidden]))){display:none}
+html.ipadapp .stats{display:flex;flex-direction:row;align-items:center;justify-content:flex-end}
+html.ipadapp #syncMark{display:inline-flex}
 </style>
 </head>
 <body>
@@ -969,7 +978,7 @@ html.ipad #docList.dlist button,html.ipad #histList.dlist button[data-k],html.ip
     <div class="pgroup">
       <h3>書体とバージョン</h3>
       <div class="small aux">画面の書体：Noto Serif JP・Noto Sans JP（SIL Open Font License 1.1）</div>
-      <div class="small aux" id="verLine">Version 1.32</div>
+      <div class="small aux" id="verLine">Version 1.33</div>
     </div>
   </div>
 </div>
@@ -2533,7 +2542,7 @@ if(IPAD) document.documentElement.classList.add('ipad');
    枚数・文字数（左）、今いる章（中央）、選択中の文字数と保存の状態（右）を表示する。Mac とブラウザのタブでは、これまでどおり右上に出す */
 try{ if(IPAD&&matchMedia('(display-mode: standalone)').matches){
   document.documentElement.classList.add('ipadapp');
-  const st=document.querySelector('.stats'); $('tiLeft').appendChild(st.firstElementChild); $('tiRight').appendChild($('sLine2'));
+  const st=document.querySelector('.stats'); $('tiRight').appendChild($('sLine2')); $('tiRight').appendChild(st.firstElementChild); /* 1.33：枚数・文字数も右端へ。保存の状態は帯の右端の雲で示す */
 } }catch(e){}
 let lastVal=S, flushT=0, imeOn=false;
 const imeEl=$('ime');
