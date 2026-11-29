@@ -583,6 +583,30 @@ button.lnk,.panel button.lnk{min-height:0;padding:0;border:0;border-radius:0;bac
 .pgroup .chk+.chk{margin-top:-8px}
 /* 「その他」の下の「画面の書体」と「Version」の2行：パネルの部品の間隔（16px）を4pxに詰める */
 .panel>.small.aux+.small.aux{margin-top:-12px}
+
+/* ===== 選択メニューを下線のタブにする（Kousei 1.47・Hongaki 1.60 と同じ。Version 1.21） =====
+   枠・背景・区切り線を付けず、文字だけを並べる。高さ32px・文字14px、左右の余白12px、項目どうしの間隔0。
+   選んでいないものは薄い文字の色、選んだものは濃い文字の色の太字にして、下に文字と同じ色の2pxの線を引く */
+.tools .seg,.tabs,.pbtns[role="group"],.rmode{display:inline-flex;flex-wrap:nowrap;gap:0;height:32px;border:0!important;border-radius:0!important;background:transparent!important;overflow:visible}
+.tabs{display:flex;grid-template-columns:none}
+.tools .seg button,.tabs button,.pbtns[role="group"] button,.rmode button{
+  border:0!important;border-radius:0!important;background:transparent!important;color:var(--muted)!important;
+  min-width:0!important;min-height:0!important;height:32px;font-size:14px!important;font-weight:400;padding:0 12px!important;
+  box-shadow:inset 0 -2px 0 transparent;white-space:nowrap}
+.tools .seg button[aria-pressed="true"],.tabs button[aria-selected="true"],.pbtns[role="group"] button[aria-pressed="true"],.rmode button[aria-pressed="true"]{
+  color:var(--ink)!important;background:transparent!important;border-color:transparent!important;font-weight:700;box-shadow:inset 0 -2px 0 currentColor}
+.tools .seg button:disabled{opacity:.45}
+/* 枠のない文字のリンク（12px）：ルビの一覧の表示、校正の「直す」、版の比較の「この場所へ」 */
+#rToggle,#lList .lfix,#cmpBody .hh button{border:0!important;border-radius:0!important;background:transparent!important;color:var(--accent)!important;
+  text-decoration:underline;font-size:12px!important;font-weight:400;min-height:0!important;padding:0!important;width:auto}
+#rToggle[aria-pressed="true"]{font-weight:700;background:transparent!important;color:var(--accent)!important}
+#lList .lfix{margin:0 0 6px 6px}
+/* 原稿の一覧の「＋新規」：枠をなくし、「保存した原稿」の見出しの行の右端に置く */
+.hrow{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.panel .hrow button.addnew{border:0;background:transparent;color:var(--accent);font-size:14px;min-height:32px;margin:-9px 0;padding:0 2px}
+/* 左パネルの中のボタンは「#outline button{font:inherit}」で太さが打ち消されるため、左パネルのタブと並べ方の切り替えは、ここで太さを決め直す */
+#outline .tabs button,#outline .rmode button{font-weight:400}
+#outline .tabs button[aria-selected="true"],#outline .rmode button[aria-pressed="true"]{font-weight:700}
 </style>
 </head>
 <body>
@@ -736,16 +760,15 @@ button.lnk,.panel button.lnk{min-height:0;padding:0;border:0;border-radius:0;bac
       </div>
     </div>
     <div class="small aux">画面の書体：Noto Serif JP・Noto Sans JP（SIL Open Font License 1.1）</div>
-    <div class="small aux">Version 1.20</div>
+    <div class="small aux">Version 1.21</div>
   </div>
 </div>
 <div class="scrim" id="manPanel" hidden>
   <div class="panel" role="dialog" aria-labelledby="manTitle">
     <div class="phead"><h2 id="manTitle">原稿</h2><button id="mpClose" type="button">閉じる</button></div>
     <div class="pgroup" id="docsGroup">
-      <h3>保存した原稿</h3>
+      <div class="hrow"><h3>保存した原稿</h3><button id="pNew" type="button" class="addnew">＋新規</button></div>
       <div class="pbtns">
-        <button id="pNew" type="button">新しい原稿</button>
         <button id="pImport" type="button">テキストを読み込む</button>
       </div>
       <ul id="docList"></ul>
