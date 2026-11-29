@@ -455,7 +455,6 @@ html.ipad.composing #ta{caret-color:var(--caret)}
 .pdres.ng{background:color-mix(in srgb,var(--accent) 14%,var(--paper))}
 .pdres.warn{background:color-mix(in srgb,#C98A12 16%,var(--paper))}
 .pdgo{justify-content:flex-end}
-#pdPre button[aria-pressed="true"],#pdSizes button[aria-pressed="true"],#pdFont button[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:var(--paper)}
 /* 目次の並べ替え：つかんだ行は影つきで浮かせ、ほかの行はなめらかにずらしてすき間を空ける */
 #olList.sorting{-webkit-user-select:none;user-select:none}
 #olList li.shifting{transition:transform .16s ease}
@@ -691,6 +690,96 @@ html.ipad #subMenu{min-width:200px}
 .mm,#ctxMenu,#docList,#histList,#histDead{border-radius:8px}   /* メニュー・一覧の枠は大（3段階の分け方による） */
 .panel button,.frow button,#olList .grip,#ctxMenu button{border-radius:4px}
 #olList button,#olList li.lifting,#rList button,#fList button,#lList button{border-radius:5px}   /* 選んでいる行・マウスを載せた行の背景は中（3段階の分け方による） */
+
+/* ---------- メニューとボックスの見直し（Version 1.31） ---------- */
+/* 閉じる：×のアイコン */
+.panel .phead button.xclose{width:32px;height:32px;min-height:32px;min-width:32px;flex:0 0 32px;padding:0;border:0;background:transparent;border-radius:4px;display:inline-flex;align-items:center;justify-content:center;color:var(--muted);margin:-6px -8px -6px 0}
+.panel .phead button.xclose:hover{background:var(--pill);color:var(--ink)}
+/* 幅は中身に合わせる */
+.panel.ps{width:min(360px,100%)}
+.panel.pf{width:min(440px,100%)}
+.panel.pm{width:min(480px,100%)}
+/* 確認のボックスのボタン：枠のない文字のボタンを右下に。実行する側は強調色の太字 */
+.dact{display:flex;justify-content:flex-end;align-items:center;gap:4px;margin:0 -8px -6px 0}
+.panel .dact button{border:0;background:transparent;color:var(--ink);font-size:14px;font-weight:400;height:32px;min-height:32px;padding:0 12px;border-radius:4px}
+.panel .dact button.pri{color:var(--accent);font-weight:700}
+.panel .dact button:not(:disabled):hover{background:var(--pill)}
+.panel .dact button:disabled{color:var(--muted);opacity:.6}
+.delq+.dact{margin-top:4px}
+/* 原稿を開く・以前の版：メニューと同じ1行の並び */
+.dlist{list-style:none;padding:0;display:flex;flex-direction:column}
+#docList.dlist,#histList.dlist,#histDead.dlist{margin:0 -12px;border:0;border-radius:0;overflow:visible;gap:0}
+#docList.dlist li+li,#histList.dlist li+li,#histDead.dlist li+li{border-top:0}
+#docList.dlist button,#histList.dlist button[data-k],#histDead.dlist button{display:flex;flex-direction:row;align-items:center;gap:0;width:100%;height:32px;min-height:32px;padding:0 12px 0 0;
+  border:0;border-radius:5px;background:transparent;color:var(--ink);font-family:var(--f-ui);font-size:14px;font-weight:400;text-align:left;box-sizing:border-box}
+#docList.dlist button:hover,#histList.dlist button[data-k]:hover,#histDead.dlist button:hover,#histList.dlist li.sel button[data-k],#docList.dlist li.cur button{background:var(--pill)}
+#docList.dlist li.cur button:not(:hover){background:transparent}
+.dlist .ck{flex:0 0 24px;text-align:center;font-size:13px}
+#docList.dlist .t,#histList.dlist .t,#histDead.dlist .t{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-family:var(--f-ui);font-size:14px;font-weight:400;color:var(--ink)}
+#docList.dlist .m,#histList.dlist .m,#histDead.dlist .m{flex:0 0 auto;grid-column:auto;margin-left:16px;font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+#histList.dlist .t{font-variant-numeric:tabular-nums}
+#histList.dlist .w{margin-left:10px;font-size:12px;color:var(--muted)}
+html.ipad #docList.dlist button,html.ipad #histList.dlist button[data-k],html.ipad #histDead.dlist button{height:40px;min-height:40px}
+#histList.dlist .hdet{padding:6px 0 8px 24px;background:transparent;display:flex;flex-direction:column;gap:6px}
+#histList.dlist .hmeta{font-size:12px;color:var(--muted)}
+#histList.dlist .hprev{font-size:13px;line-height:1.7;max-height:6.8em}
+#histList.dlist .hdet .dact{margin:0 -8px 0 0}
+#histList.dlist .hnone{padding:4px 12px 4px 24px}
+.hhead{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
+/* 字詰めの説明は1行 */
+.panel .one{font-size:12px;color:var(--muted)}
+/* ログイン：2つの欄を1つの枠に。パスワード欄の右端の「→」がログインのボタン */
+#syFields.lgbox{display:flex;flex-direction:column;gap:0;border:1px solid var(--edge);border-radius:5px;background:var(--paper);overflow:hidden}
+#syFields.lgbox:empty{display:none}
+#syFields.lgbox:focus-within{border-color:var(--accent)}
+.sybox .lgbox input{border:0;border-radius:0;outline:none;background:transparent;height:40px;min-height:40px;padding:0 12px;font-size:14px;color:var(--ink);width:100%;box-sizing:border-box;margin:0}
+.sybox .lgbox input:focus{outline:none}
+.sybox .lgrow{display:flex;align-items:center;border-top:1px solid var(--edge)}
+.sybox .lgrow input{flex:1 1 auto;min-width:0}
+.panel .sybox #syGo{flex:0 0 40px;width:40px;height:40px;min-height:40px;border:0;border-radius:0;padding:0;background:transparent;display:inline-flex;align-items:center;justify-content:center;color:var(--ink)}
+.panel .sybox #syGo:hover{background:var(--pill)}
+.panel .sybox #syGo.off{color:var(--muted);opacity:.5}
+.lglinks{display:flex;gap:20px;align-items:center;margin-top:2px}
+.panel .lglinks button.lnk{align-self:auto}
+/* PDFで書き出す：左に項目名、右に値の2列 */
+.frm{display:grid;grid-template-columns:92px 1fr;row-gap:14px;column-gap:12px;align-items:center;font-size:14px}
+.frm .ln{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.frm .u{font-size:14px;color:var(--ink)}
+.frm .note{font-size:12px;color:var(--muted);margin-left:4px}
+.frm input.nf{width:56px;height:32px;box-sizing:border-box;border:1px solid var(--edge);border-radius:5px;background:var(--paper);color:var(--ink);font:inherit;font-size:14px;text-align:right;padding:0 8px;font-variant-numeric:tabular-nums;-moz-appearance:textfield;appearance:textfield}
+.frm input.nf::-webkit-inner-spin-button,.frm input.nf::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+.frm input.nf:focus{outline:2px solid var(--accent);outline-offset:-1px}
+.frm input.nf:disabled{opacity:.45}
+.panel .frm button.pl{border:0;background:transparent;color:var(--accent);font-size:12px;display:inline-flex;align-items:center;gap:4px;padding:0 4px;height:28px;min-height:28px;border-radius:4px;margin-left:4px}
+.panel .frm button.pl:hover,.panel .frm button.pl[aria-expanded="true"]{background:var(--pill)}
+.frm .selw{position:relative;display:inline-flex;align-items:center}
+.frm .selw select{appearance:none;-webkit-appearance:none;width:150px;height:32px;box-sizing:border-box;border:1px solid var(--edge);border-radius:5px;background:var(--paper);color:var(--ink);font:inherit;font-size:14px;padding:0 28px 0 10px;cursor:pointer}
+.frm .selw select:focus{outline:2px solid var(--accent);outline-offset:-1px}
+.frm .selw .chev{position:absolute;right:10px;pointer-events:none;color:var(--muted)}
+.frm .combo{display:inline-flex;align-items:center;width:84px;height:32px;box-sizing:border-box;border:1px solid var(--edge);border-radius:5px;background:var(--paper)}
+.frm .combo:focus-within{outline:2px solid var(--accent);outline-offset:-1px}
+.frm .combo input.nf{border:0;width:auto;flex:1 1 auto;min-width:0;height:30px;padding:0 2px 0 8px;background:transparent}
+.frm .combo input.nf:focus{outline:none}
+.panel .frm .combo button{flex:0 0 26px;width:26px;height:30px;min-height:30px;padding:0;border:0;border-radius:0 4px 4px 0;background:transparent;display:inline-flex;align-items:center;justify-content:center;color:var(--muted)}
+.panel .frm .combo button:hover,.panel .frm .combo button[aria-expanded="true"],.panel .frm .combo button:focus-visible{background:var(--pill)}
+.panel .frm .combo button:focus{outline:none}
+.frm .mg{display:grid;grid-template-columns:auto auto auto auto auto auto;justify-content:start;gap:8px 6px;align-items:center}
+.frm .mg .u:nth-child(3n){margin-right:10px}
+.frm .chev{flex:0 0 auto}
+#pdfPanel .pdres{background:transparent;border-radius:0;border-top:1px solid var(--edge);padding:12px 0 0;margin-top:2px;font-size:12px;line-height:1.7;color:var(--muted)}
+#pdfPanel .pdres.ng{background:transparent;color:var(--accent)}
+#pdfPanel .pdres.warn{background:transparent;color:#B7791F}
+#pdFixBox{margin-top:-4px}
+#pdFixBox button.lnk{align-self:flex-start}
+#popMenu{min-width:160px;z-index:70}
+/* ルビ：選んだ文字のすぐ横に出す、読みの入力欄だけの小さな枠 */
+.rbpop{position:fixed;z-index:60;background:var(--paper);border:1px solid var(--edge);border-radius:8px;box-shadow:0 6px 24px rgba(0,0,0,.16);padding:8px;display:flex;flex-direction:column;gap:6px;width:max-content;min-width:208px;box-sizing:border-box}
+.rbpop[hidden]{display:none}
+.rbpop input{height:32px;box-sizing:border-box;border:1px solid var(--accent);border-radius:5px;padding:0 8px;font:inherit;font-size:14px;background:var(--paper);color:var(--ink);outline:none;width:100%}
+.rbpop .h{font-size:12px;color:var(--muted);display:flex;justify-content:space-between;align-items:center;gap:12px;white-space:nowrap}
+.rbpop button.lnk{min-height:0;padding:0;border:0;background:transparent;color:var(--accent);text-decoration:underline;font-size:12px;cursor:pointer}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]) .rbpop{box-shadow:0 6px 24px rgba(0,0,0,.5)} }
+:root[data-theme="dark"] .rbpop{box-shadow:0 6px 24px rgba(0,0,0,.5)}
 </style>
 </head>
 <body>
@@ -802,17 +891,16 @@ html.ipad #subMenu{min-width:200px}
 
 <button id="bFocusOff" type="button" aria-label="集中モードを終える" title="集中モードを終える"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4v5H4"/><path d="M15 4v5h5"/><path d="M9 20v-5H4"/><path d="M15 20v-5h5"/></svg></button>
 <div class="scrim" id="docsPanel" hidden>
-  <div class="panel" role="dialog" aria-labelledby="docsTitle">
-    <div class="phead"><h2 id="docsTitle">同期</h2><button id="pClose" type="button">閉じる</button></div>
+  <div class="panel ps" role="dialog" aria-labelledby="docsTitle">
+    <div class="phead"><h2 id="docsTitle">同期</h2><button id="pClose" type="button" class="xclose" aria-label="閉じる" title="閉じる"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M3.5 3.5l9 9M12.5 3.5l-9 9" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" fill="none"/></svg></button></div>
     <div class="pgroup" id="syncGroup">
       <div class="small" id="syncOff" hidden>同期の設定（firebase-config.js）がまだのため、原稿はこの端末にだけ保存されます。</div>
       <div id="syncOut" class="sybox" hidden>
         <div class="small">ログインすると、ほかの端末と同期します。</div>
-        <div id="syFields"></div>
-        <div class="pbtns">
-          <button id="syLogin" type="button" class="solid">ログイン</button>
-          <button id="sySignup" type="button">新規登録</button>
+        <div id="syFields" class="lgbox"></div>
+        <div class="lglinks">
           <button id="syForgot" type="button" class="lnk">パスワードを忘れた</button>
+          <button id="sySignup" type="button" class="lnk">新規登録</button>
         </div>
         <div class="small aux err" id="syMsg" role="status"></div>
       </div>
@@ -827,41 +915,28 @@ html.ipad #subMenu{min-width:200px}
   </div>
 </div>
 <div class="scrim" id="manPanel" hidden>
-  <div class="panel" role="dialog" aria-labelledby="manTitle">
-    <div class="phead"><h2 id="manTitle">原稿を開く</h2><button id="mpClose" type="button">閉じる</button></div>
+  <div class="panel pm" role="dialog" aria-labelledby="manTitle">
+    <div class="phead"><h2 id="manTitle">原稿を開く</h2><button id="mpClose" type="button" class="xclose" aria-label="閉じる" title="閉じる"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M3.5 3.5l9 9M12.5 3.5l-9 9" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" fill="none"/></svg></button></div>
     <div class="pgroup" id="docsGroup">
-      <div class="hrow"><h3>保存した原稿</h3><button id="pNew" type="button" class="addnew">＋新規</button></div>
-      <ul id="docList"></ul>
-    </div>
-  </div>
-</div>
-<div class="scrim" id="bakPanel" hidden>
-  <div class="panel" role="dialog" aria-labelledby="bakTitle">
-    <div class="phead"><h2 id="bakTitle">バックアップ</h2><button id="bkClose" type="button">閉じる</button></div>
-    <div class="pgroup">
-      <div class="pbtns">
-        <button id="pBackup" type="button">すべての原稿をバックアップ</button>
-        <button id="pRestore" type="button">バックアップから読み込む</button>
-      </div>
-      <div class="small" id="bakNote">人物とメモも含めて、すべての原稿を1つのファイル（.json）に保存します。読み込むと、原稿が追加されます（同じ内容の原稿は追加しません）。</div>
+      <ul id="docList" class="dlist"></ul>
     </div>
   </div>
 </div>
 <div class="scrim" id="delPanel" hidden>
-  <div class="panel" role="dialog" aria-labelledby="delTitle">
-    <div class="phead"><h2 id="delTitle">この原稿を削除</h2><button id="dlClose" type="button">閉じる</button></div>
+  <div class="panel ps" role="dialog" aria-labelledby="delTitle">
+    <div class="phead"><h2 id="delTitle">この原稿を削除</h2><button id="dlClose" type="button" class="xclose" aria-label="閉じる" title="閉じる"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M3.5 3.5l9 9M12.5 3.5l-9 9" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" fill="none"/></svg></button></div>
     <div class="pgroup">
       <div class="delq">「<span id="delName"></span>」を削除しますか？</div>
-      <div class="pbtns">
-        <button id="pDelYes" type="button" class="solid">削除する</button>
+      <div class="dact">
         <button id="pDelNo" type="button">やめる</button>
+        <button id="pDelYes" type="button" class="pri">削除する</button>
       </div>
     </div>
   </div>
 </div>
 <div class="scrim" id="helpPanel" hidden>
   <div class="panel" role="dialog" aria-labelledby="helpTitle">
-    <div class="phead"><h2 id="helpTitle">ヘルプ</h2><button id="hpClose" type="button">閉じる</button></div>
+    <div class="phead"><h2 id="helpTitle">ヘルプ</h2><button id="hpClose" type="button" class="xclose" aria-label="閉じる" title="閉じる"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M3.5 3.5l9 9M12.5 3.5l-9 9" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" fill="none"/></svg></button></div>
     <div class="pgroup">
       <h3>原稿の保存</h3>
       <div class="small" id="saveNote">原稿はこの端末の中に保存され、ログインしていれば同期用のサーバー（Firebase）にも送られます。「テキストを読み込む」で読み込んだテキストは新しい原稿として追加され、「第一章」「プロローグ」などで始まる行は見出しになります。</div>
@@ -869,11 +944,22 @@ html.ipad #subMenu{min-width:200px}
     <div class="pgroup">
       <h3>書き出し</h3>
       <div class="small" id="exportNote">テキストでは、ルビを「親文字（よみ）」の形にし、傍点の記号は外します。人物とメモはテキストには書き出されません。iPadでは共有の画面が開くので、「“ファイル”に保存」などを選んでください。</div>
-      <div class="small">PDFの字数・行数・書体・文字の大きさ・余白は、「PDFで書き出す…」で開くボックスで決めます。この設定は、原稿ごとに記憶されます。</div>
+      <div class="small">PDFは、A4横置きで作ります。字詰め・書体・文字の大きさ・余白は「PDFで書き出す…」で開くボックスで決め、原稿ごとに記憶されます。「よく使う組み方」から、決まった字詰めを選ぶこともできます。ページ番号は本文の各ページの下の中央に入り、改ページを入れたところからは新しいページに続けます。表紙の題名には、上の「題名」欄の文字を使います。</div>
     </div>
     <div class="pgroup">
       <h3>書き方</h3>
+      <div class="small">ルビは、文字を選んで「ルビ」を押し、選んだ文字の横に出る欄に読みを入力して、Enterで付けます（Escでやめます）。付けたルビは、読みの部分を押すと、直したり外したりできます。</div>
       <div class="small">ルビは「｜親文字《よみ》」、傍点は「《《傍点を付ける文字》》」の形で原稿に入ります。この形を直接入力しても、ルビや傍点になります。文字数と原稿用紙換算の枚数には、改行とこれらの記号・読み仮名は入りません。</div>
+    </div>
+    <div class="pgroup">
+      <h3>同期</h3>
+      <div class="small">「その他」の「ログイン…」でログインすると、ほかの端末と同期します。パスワード欄の右の「→」かEnterでログインします。はじめて使うときは、メールアドレスとパスワード（6文字以上）を入れて「新規登録」を押してください。ログイン中は、「その他」から「今すぐ同期」と「ログアウト」を選べます。</div>
+    </div>
+    <div class="pgroup">
+      <h3>バックアップと以前の版</h3>
+      <div class="small" id="bakNote">「原稿」の「バックアップを保存」で、人物とメモも含めて、すべての原稿を1つのファイル（.json）に保存します。「バックアップから読み込む…」で読み込むと、原稿が追加されます（同じ内容の原稿は追加しません）。</div>
+      <div class="small">以前の版は、この端末の中に、原稿を開いたとき・別の端末の変更を受け取る前・書いている途中（30分ごと）に自動で残します。残すのは直近の5件と、それより前は30日分を1日1件です。</div>
+      <div class="small">「以前の版…」で版を押すと、その版の書き出しの部分が出て、「今の原稿と比べる」「この版に戻す」を選べます。戻す前の状態も版として残るので、元に戻したくなったときは、その版を選び直してください。</div>
     </div>
     <div class="pgroup">
       <h3>表紙・登場人物表・あらすじ</h3>
@@ -883,20 +969,23 @@ html.ipad #subMenu{min-width:200px}
     </div>
     <div class="pgroup">
       <h3>外見</h3>
-      <div class="small">字詰めは、1行の字数と1ページの行数を決めます。1ページの行数を空欄にすると、画面の幅に入るだけの行数になります。</div>
+      <div class="small">字詰めは、1行の字数と1ページの行数を決めます。文字の大きさは、1行の字数と画面の高さから決まります。1ページの行数を空欄にすると、画面の幅に入るだけの行数になります。</div>
       <div class="small">文庫表示は、文庫本と同じ縦横比のページを、見開きで表示します。字詰めはどの端末でも同じです。文庫表示のあいだは、左パネルを隠します。</div>
       <div class="small">外見の設定は、この端末に記憶されます。</div>
     </div>
     <div class="pgroup">
       <h3>書体とバージョン</h3>
       <div class="small aux">画面の書体：Noto Serif JP・Noto Sans JP（SIL Open Font License 1.1）</div>
-      <div class="small aux" id="verLine">Version 1.30</div>
+      <div class="small aux" id="verLine">Version 1.31</div>
     </div>
   </div>
 </div>
 <!-- メニューの項目が操作する部品（画面には出さない） -->
 <div id="stash" hidden>
+  <button id="pNew" type="button">新しい原稿</button>
   <button id="pImport" type="button">テキストを読み込む</button>
+  <button id="pBackup" type="button">バックアップを保存</button>
+  <button id="pRestore" type="button">バックアップから読み込む</button>
   <button id="pTxt" type="button">テキストで書き出す</button>
   <button id="pPdf" type="button">PDFで書き出す</button>
   <button id="pCopy" type="button">本文をコピー</button>
@@ -917,24 +1006,23 @@ html.ipad #subMenu{min-width:200px}
 </div>
 <div id="topMenu" class="mm" role="menu" hidden></div>
 <div id="subMenu" class="mm" role="menu" hidden></div>
+<div id="popMenu" class="mm" role="menu" hidden></div>
 <div class="scrim" id="histPanel" hidden>
-  <div class="panel" role="dialog" aria-labelledby="histTitle">
-    <div class="phead"><h2 id="histTitle">以前の版</h2><button id="hClose" type="button">閉じる</button></div>
+  <div class="panel pm" role="dialog" aria-labelledby="histTitle">
+    <div class="phead"><h2 id="histTitle">以前の版</h2><button id="hClose" type="button" class="xclose" aria-label="閉じる" title="閉じる"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M3.5 3.5l9 9M12.5 3.5l-9 9" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" fill="none"/></svg></button></div>
     <div class="pgroup">
-      <h3 id="histHead"></h3>
-      <div class="pbtns"><button id="hBack" type="button" hidden>この原稿の版を見る</button></div>
-      <ul id="histList"></ul>
-      <div class="small">この端末の中に、原稿を開いたとき・別の端末の変更を受け取る前・書いている途中（30分ごと）に自動で残します。残すのは直近の5件と、それより前は30日分を1日1件です。版を選んで「この版に戻す」を押すと、原稿がその版の内容に置き換わります。戻す前の状態も版として残るので、元に戻したくなったときは、その版を選び直してください。</div>
+      <div class="hhead"><h3 id="histHead"></h3><button id="hBack" type="button" class="lnk" hidden>この原稿の版を見る</button></div>
+      <ul id="histList" class="dlist"></ul>
     </div>
     <div class="pgroup" id="histDeadG" hidden>
-      <h3>削除された原稿</h3>
-      <ul id="histDead"></ul>
+      <h3>削除した原稿</h3>
+      <ul id="histDead" class="dlist"></ul>
     </div>
   </div>
 </div>
 <div class="scrim" id="cmpPanel" hidden>
   <div class="panel wide" role="dialog" aria-labelledby="cmpTitle">
-    <div class="phead"><h2 id="cmpTitle">版の比較</h2><button id="cmpClose" type="button">閉じる</button></div>
+    <div class="phead"><h2 id="cmpTitle">版の比較</h2><button id="cmpClose" type="button" class="xclose" aria-label="閉じる" title="閉じる"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M3.5 3.5l9 9M12.5 3.5l-9 9" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" fill="none"/></svg></button></div>
     <div class="pgroup">
       <h3 id="cmpHead"></h3>
       <div class="small cmpsum" id="cmpSum"></div>
@@ -944,89 +1032,42 @@ html.ipad #subMenu{min-width:200px}
   </div>
 </div>
 <div class="scrim" id="pdfPanel" hidden>
-  <div class="panel" role="dialog" aria-labelledby="pdfTitle">
-    <div class="phead"><h2 id="pdfTitle">PDFで書き出す</h2><button id="pdClose" type="button">閉じる</button></div>
+  <div class="panel pf" role="dialog" aria-labelledby="pdfTitle">
+    <div class="phead"><h2 id="pdfTitle">PDFで書き出す</h2><button id="pdClose" type="button" class="xclose" aria-label="閉じる" title="閉じる"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M3.5 3.5l9 9M12.5 3.5l-9 9" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" fill="none"/></svg></button></div>
     <div class="pgroup">
-      <h3>字数と行数</h3>
-      <div class="pbtns" id="pdPre" role="group" aria-label="よく使う字数と行数">
-        <button type="button" data-c="40" data-l="30" aria-pressed="false">40字×30行</button>
-        <button type="button" data-c="40" data-l="40" aria-pressed="false">40字×40行</button>
-        <button type="button" data-c="20" data-l="20" aria-pressed="false">20字×20行</button>
-        <button type="button" data-c="20" data-l="30" aria-pressed="false">20字×30行</button>
+      <div class="frm">
+        <span class="lb">字詰め</span>
+        <div class="ln"><input id="pdChars" class="nf" type="number" min="10" max="60" step="1" inputmode="numeric" aria-label="1行の字数"><span class="u">字 ×</span><input id="pdLines" class="nf" type="number" min="5" max="60" step="1" inputmode="numeric" aria-label="1ページの行数"><span class="u">行</span><button type="button" class="pl" id="pdPreBtn" aria-haspopup="menu" aria-expanded="false">よく使う組み方<svg class="chev" viewBox="0 0 10 6" width="10" height="6" aria-hidden="true"><path d="M1 1l4 4 4-4" stroke="currentColor" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
+        <span class="lb">書体</span>
+        <div class="ln"><span class="selw"><select id="pdFontSel" aria-label="書体"><option value="mincho">明朝体</option><option value="gothic">ゴシック体</option></select><svg class="chev" viewBox="0 0 10 6" width="10" height="6" aria-hidden="true"><path d="M1 1l4 4 4-4" stroke="currentColor" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></span></div>
+        <span class="lb">文字の大きさ</span>
+        <div class="ln"><span class="combo"><input id="pdSize" class="nf" type="number" min="6" max="30" step="0.5" inputmode="decimal" aria-label="本文の文字の大きさ"><button type="button" id="pdSizeBtn" aria-label="よく使う大きさ" title="よく使う大きさ" aria-haspopup="menu" aria-expanded="false"><svg class="chev" viewBox="0 0 10 6" width="10" height="6" aria-hidden="true"><path d="M1 1l4 4 4-4" stroke="currentColor" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></button></span><span class="u">pt</span></div>
+        <span class="lb">余白</span>
+        <div class="mg"><span class="u">上</span><input id="pdMt" class="nf" type="number" min="5" max="80" step="1" inputmode="decimal" aria-label="上の余白"><span class="u">mm</span><span class="u">下</span><input id="pdMb" class="nf" type="number" min="5" max="80" step="1" inputmode="decimal" aria-label="下の余白"><span class="u">mm</span><span class="u">右</span><input id="pdMr" class="nf" type="number" min="5" max="80" step="1" inputmode="decimal" aria-label="右の余白"><span class="u">mm</span><span class="u">左</span><input id="pdMl" class="nf" type="number" min="5" max="80" step="1" inputmode="decimal" aria-label="左の余白"><span class="u">mm</span></div>
+        <span class="lb">表紙の題名</span>
+        <div class="ln"><input id="pdTsize" class="nf" type="number" min="6" max="48" step="0.5" inputmode="decimal" aria-label="表紙の題名の大きさ"><span class="u">pt</span><span class="note" id="pdCvNote"></span></div>
       </div>
-      <div class="nrow">
-        <label class="num">1行<input id="pdChars" type="number" min="10" max="60" step="1" inputmode="numeric" aria-label="1行の字数">字</label>
-        <label class="num">1ページ<input id="pdLines" type="number" min="5" max="60" step="1" inputmode="numeric" aria-label="1ページの行数">行</label>
-      </div>
-    </div>
-    <div class="pgroup">
-      <h3>書体と文字の大きさ</h3>
-      <div class="pbtns" id="pdFont" role="group" aria-label="書体">
-        <button type="button" data-f="mincho" aria-pressed="false">明朝体</button>
-        <button type="button" data-f="gothic" aria-pressed="false">ゴシック体</button>
-      </div>
-      <div class="nrow">
-        <label class="num">本文<input id="pdSize" type="number" min="6" max="30" step="0.5" inputmode="decimal" aria-label="本文の文字の大きさ">pt</label>
-        <div class="pbtns" id="pdSizes" role="group" aria-label="よく使う文字の大きさ">
-          <button type="button" data-s="10.5" aria-pressed="false">10.5</button>
-          <button type="button" data-s="11" aria-pressed="false">11</button>
-          <button type="button" data-s="12" aria-pressed="false">12</button>
-          <button type="button" data-s="16" aria-pressed="false">16</button>
-        </div>
-      </div>
-    </div>
-    <div class="pgroup">
-      <h3>余白</h3>
-      <div class="nrow pdm">
-        <label class="num">上<input id="pdMt" type="number" min="5" max="80" step="1" inputmode="decimal" aria-label="上の余白">mm</label>
-        <label class="num">下<input id="pdMb" type="number" min="5" max="80" step="1" inputmode="decimal" aria-label="下の余白">mm</label>
-        <label class="num">右<input id="pdMr" type="number" min="5" max="80" step="1" inputmode="decimal" aria-label="右の余白">mm</label>
-        <label class="num">左<input id="pdMl" type="number" min="5" max="80" step="1" inputmode="decimal" aria-label="左の余白">mm</label>
-      </div>
-    </div>
-    <div class="pgroup">
-      <h3>表紙の題名</h3>
-      <div class="nrow">
-        <label class="num">大きさ<input id="pdTsize" type="number" min="6" max="48" step="0.5" inputmode="decimal" aria-label="表紙の題名の大きさ">pt</label>
-      </div>
-      <div class="small" id="pdCvNote"></div>
-    </div>
-    <div class="pgroup">
-      <h3>確認</h3>
       <div class="pdres" id="pdRes" role="status"></div>
-      <div class="pbtns" id="pdFixBox" hidden><button id="pdFix" type="button"></button></div>
+      <div id="pdFixBox" hidden><button id="pdFix" type="button" class="lnk"></button></div>
     </div>
-    <div class="small">用紙はA4横置きです。ページ番号は、本文の各ページの下の中央に入ります。改ページを入れたところからは、新しいページに続けます。表紙・登場人物表・あらすじのページは、「その他」のメニューで付けられます。この画面の設定は、原稿ごとに覚えます。</div>
-    <div class="pbtns pdgo"><button id="pdCancel" type="button">やめる</button><button id="pdMake" type="button" class="solid">PDFを作る</button></div>
+    <div class="dact"><button id="pdCancel" type="button">やめる</button><button id="pdMake" type="button" class="pri">PDFを作る</button></div>
   </div>
 </div>
 <div class="scrim" id="lookPanel" hidden>
-  <div class="panel" role="dialog" aria-labelledby="lookTitle">
-    <div class="phead"><h2 id="lookTitle">字詰め</h2><button id="lpClose" type="button">閉じる</button></div>
+  <div class="panel ps" role="dialog" aria-labelledby="lookTitle">
+    <div class="phead"><h2 id="lookTitle">字詰め</h2><button id="lpClose" type="button" class="xclose" aria-label="閉じる" title="閉じる"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M3.5 3.5l9 9M12.5 3.5l-9 9" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" fill="none"/></svg></button></div>
     <div class="pgroup">
       <div class="nrow">
         <label class="num">1行<input id="lkRows" type="number" min="10" max="60" step="1" inputmode="numeric" aria-label="1行の字数">字</label>
         <label class="num">1ページ<input id="lkPer" type="number" min="4" max="60" step="1" inputmode="numeric" placeholder="自動" aria-label="1ページの行数">行</label>
       </div>
-      <div class="small" id="lkNote"></div>
+      <div class="one" id="lkNote"></div>
     </div>
   </div>
 </div>
-<div class="scrim" id="rubyPanel" hidden>
-  <div class="panel" role="dialog" aria-labelledby="rubyTitle">
-    <div class="phead"><h2 id="rubyTitle">ルビ</h2><button id="rbClose" type="button">閉じる</button></div>
-    <div class="pgroup">
-      <h3>ルビを付ける文字</h3>
-      <div id="rbBase" class="rbbase"></div>
-      <h3>読み</h3>
-      <input id="rbRead" type="text" autocomplete="off" spellcheck="false" aria-label="読み" class="rbread">
-      <div class="pbtns">
-        <button id="rbOk" type="button" class="solid">ルビを付ける</button>
-        <button id="rbDel" type="button" hidden>ルビを外す</button>
-      </div>
-      <div class="small">原稿には「｜親文字《よみ》」の形で入ります。付けたルビは、読みの部分を押すと、ここで直したり外したりできます。</div>
-    </div>
-  </div>
+<div id="rbPop" class="rbpop" role="dialog" aria-label="ルビの読み" hidden>
+  <input id="rbRead" type="text" size="8" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="読み" placeholder="読み">
+  <div class="h"><span id="rbHint">Enterで付ける・Escでやめる</span><button id="rbDel" type="button" class="lnk" hidden>ルビを外す</button></div>
 </div>
 <input type="file" id="fileIn" accept=".txt,text/plain" hidden>
 <input type="file" id="jsonIn" accept=".json,application/json" hidden>
@@ -2882,7 +2923,7 @@ dragList($('olList'),moveChapter);
 function updLookNote(){
   const n=$('lkNote'); if(!n) return;
   if(BUNKO){ const [a,b]=BK_FMT[BK]; n.textContent=`文庫表示のあいだは、${a}字×${b}行で表示します。`; return; }
-  n.textContent=`いまの画面では、文字の大きさは約${CELL}px、1ページは${PER}行です。文字の大きさは、1行の字数と画面の高さから決まります。1ページの行数を空欄にすると、画面の幅に入るだけの行数になります。`;
+  n.textContent=`いまの画面：文字の大きさ約${CELL}px・1ページ${PER}行`;   /* 残りの説明はヘルプへ（Version 1.31） */
 }
 function applyLookUI(){
   $('lkRows').value=ROWS_U; $('lkPer').value=PER_SET||'';
@@ -2985,11 +3026,9 @@ function fillPdf(){
   const o=pdfOpt(), F=frontInfo();
   $('pdChars').value=o.c; $('pdLines').value=o.l; $('pdSize').value=o.s; $('pdTsize').value=o.ts;
   ['pdMt','pdMb','pdMr','pdMl'].forEach((id,k)=>{ $(id).value=o.m[k]; });
-  document.querySelectorAll('#pdPre button').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.c===o.c&&+b.dataset.l===o.l)));
-  document.querySelectorAll('#pdSizes button').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.s===o.s)));
-  document.querySelectorAll('#pdFont button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.f===o.f)));
+  $('pdFontSel').value=o.f;
   $('pdTsize').disabled=!F.cv;
-  $('pdCvNote').textContent=F.cv?'題名は、上の「題名」欄の文字を使います。':'表紙を付けると指定できます（表紙は「その他」で付けられます）。';
+  $('pdCvNote').textContent=F.cv?'':'表紙を付けると指定できます';
   clearTimeout(pdT); pdT=setTimeout(checkPdf,doc.length>50000?300:0);
 }
 /* 確認：入らないときは、余白をどれだけにすれば入るかを示す */
@@ -3011,7 +3050,7 @@ function checkPdf(){
   } else {
     const LL=pdfLayout(o), n=Math.max(1,Math.ceil(LL.cols.length/o.l)), body=n-LL.mainCol/o.l, F=LL.F;
     const fr=[F.cv&&'表紙',F.cast&&'登場人物表',F.syn&&'あらすじ'].filter(Boolean);
-    msg=`A4横置き・本文${Math.max(0,body)}ページ${fr.length?'と、'+fr.join('・'):''}\n字送り${mm1(g.jo)}mm（字間${mm1(g.jo-g.fs)}mm）・行送り${mm1(g.go)}mm（行間${mm1(g.go-g.fs)}mm）`;
+    msg=`A4横置き・本文${Math.max(0,body)}ページ${fr.length?`（${fr.join('・')}を含めて${n}ページ）`:''}\n字送り${mm1(g.jo)}mm（字間${mm1(g.jo-g.fs)}mm）・行送り${mm1(g.go)}mm（行間${mm1(g.go-g.fs)}mm）`;
     const rs=g.fs/2;
     if(L&&L.rubies&&L.rubies.length&&g.go-g.fs<rs-1e-9){ msg+=`\n行間（${mm1(g.go-g.fs)}mm）がルビの大きさ（${mm1(rs)}mm）より狭いため、ルビが隣の行にかかります。`; cls='warn'; }
   }
@@ -3029,9 +3068,13 @@ function pdfNum(id,key,lo,hi,k){
 }
 pdfNum('pdChars','c',10,60); pdfNum('pdLines','l',5,60); pdfNum('pdSize','s',6,30); pdfNum('pdTsize','ts',6,48);
 pdfNum('pdMt','m',5,80,0); pdfNum('pdMb','m',5,80,1); pdfNum('pdMr','m',5,80,2); pdfNum('pdMl','m',5,80,3);
-$('pdPre').addEventListener('click',e=>{ const b=e.target.closest('button[data-c]'); if(!b) return; const o=pdfOpt(); o.c=+b.dataset.c; o.l=+b.dataset.l; pdfSave(o); fillPdf(); });
-$('pdSizes').addEventListener('click',e=>{ const b=e.target.closest('button[data-s]'); if(!b) return; const o=pdfOpt(); o.s=+b.dataset.s; pdfSave(o); fillPdf(); });
-$('pdFont').addEventListener('click',e=>{ const b=e.target.closest('button[data-f]'); if(!b) return; const o=pdfOpt(); o.f=b.dataset.f; pdfSave(o); fillPdf(); });
+/* よく使う組み方・文字の大きさは、欄の横の小さなメニューから選ぶ（Version 1.31） */
+const PDF_PRE=[[40,30],[40,40],[20,20],[20,30]], PDF_SIZES=[10.5,11,12,16];
+$('pdPreBtn').addEventListener('click',()=>{ const o=pdfOpt();
+  popMenu($('pdPreBtn'),PDF_PRE.map(([c,l])=>({label:`${c}字×${l}行`,on:o.c===c&&o.l===l,act:()=>{ const q=pdfOpt(); q.c=c; q.l=l; pdfSave(q); fillPdf(); }})),'right'); });
+$('pdSizeBtn').addEventListener('click',()=>{ const o=pdfOpt();
+  popMenu($('pdSizeBtn'),PDF_SIZES.map(v=>({label:`${v}pt`,on:o.s===v,act:()=>{ const q=pdfOpt(); q.s=v; pdfSave(q); fillPdf(); }})),'right'); });
+$('pdFontSel').addEventListener('change',()=>{ const o=pdfOpt(); o.f=$('pdFontSel').value==='gothic'?'gothic':'mincho'; pdfSave(o); fillPdf(); });
 /* 「その他」：表紙・登場人物表・あらすじのページの付け外し */
 function syncFrontChecks(){ const F=frontInfo(); $('pCover').checked=!!F.cv; $('pCast').checked=!!F.cast; $('pSyn').checked=!!F.syn; }
 $('bDocs').addEventListener('click',syncFrontChecks);
@@ -3162,10 +3205,7 @@ function renderList(){
   const items=liveList();
   $('docList').innerHTML=items.map(x=>{
     const cur=x.id===curId, t=cur?title:x.title, n=cur?countArr(doc).net:countArr([...(x.d||'')]).net;
-    return `<li class="${cur?'cur':''}"><button type="button" data-id="${x.id}">
-      <span class="t">${esc(t||'無題')}</span>
-      <span class="m">${n.toLocaleString('ja-JP')}文字・${fmtDate(x.updatedAt)}${x.dirty&&CFG&&!x.sample?'・同期待ち':''}</span>
-      ${cur?'<span class="chip">編集中</span>':''}</button></li>`;
+    return `<li class="${cur?'cur':''}"><button type="button" data-id="${x.id}"${cur?' aria-current="true"':''}><span class="ck">${cur?'✓':''}</span><span class="t">${esc(t||'無題')}</span><span class="m">${n.toLocaleString('ja-JP')}文字・${shortDate(x.updatedAt)}${x.dirty&&CFG&&!x.sample?'・同期待ち':''}</span></button></li>`;
   }).join('');
 }
 $('bDocs').addEventListener('click',async()=>{
@@ -3196,9 +3236,13 @@ function rubyTarget(){
 let rubyT=null;
 function openRuby(t){
   rubyT=t; if(!rubyT) return;
-  ta.blur(); $('rbBase').textContent=rubyT.base; $('rbRead').value=rubyT.read; $('rbDel').hidden=!rubyT.g;
-  $('rbOk').textContent=rubyT.g?'読みを直す':'ルビを付ける';
-  $('rubyPanel').hidden=false; setTimeout(()=>{ $('rbRead').focus(); $('rbRead').select(); },50);
+  /* 付ける文字（直すときはルビ全体）を選んだ状態にして、そのすぐ横に、読みの入力欄だけの小さな枠を出す（Version 1.31） */
+  anchor=rubyT.a; caret=rubyT.b; render();
+  $('rbRead').value=rubyT.read; $('rbDel').hidden=!rubyT.g;
+  $('rbHint').textContent=rubyT.g?'Enterで直す・Escでやめる':'Enterで付ける・Escでやめる';
+  $('rbPop').hidden=false; placeRuby();
+  ta.blur();
+  setTimeout(()=>{ if(!rubyT) return; $('rbRead').focus({preventScroll:true}); $('rbRead').select(); },30);
 }
 $('bRuby').addEventListener('click',()=>openRuby(rubyTarget()));
 /* 原稿用紙のルビ（読み）を押すと、そのルビを直す・外す画面を開く */
@@ -3209,24 +3253,34 @@ sheets.addEventListener('pointerdown',e=>{
   openRuby({a:g.s,b:g.e,base:doc.slice(g.bs,g.be).join(''),read:doc.slice(g.rs,g.re).join(''),g});
 },true);
 sheets.addEventListener('click',e=>{ if(e.target.closest&&e.target.closest('.ruby[data-c]')){ e.preventDefault(); e.stopPropagation(); } },true);
-function closeRuby(){ $('rubyPanel').hidden=true; rubyT=null; ta.focus({preventScroll:true}); }
+function closeRuby(cancel){
+  const t=rubyT; $('rbPop').hidden=true; rubyT=null;
+  if(cancel&&t){ anchor=null; caret=t.b; render(); }   /* やめたときは、選んだ状態を解いて、カーソルをその後ろに置く */
+  ta.focus({preventScroll:true});
+}
 function putRuby(chars,caretAt){
   const t=rubyT; if(!t) return;
   snapshot('ruby'); lastKind='';
   doc.splice(t.a,t.b-t.a,...chars); anchor=null; caret=caretAt;
   markDirty(); render(); closeRuby();
 }
-$('rbOk').addEventListener('click',()=>{
+function applyRuby(){
   const rd=$('rbRead').value.replace(/[｜《》\n]/g,'').trim(); if(!rubyT) return;
   if(!rd){ $('rbRead').focus(); return; }
   const chars=['｜',...rubyT.base,'《',...rd,'》'];
   putRuby(chars,rubyT.a+chars.length);
-});
+}
 $('rbDel').addEventListener('click',()=>{ if(rubyT&&rubyT.g) putRuby([...rubyT.base],rubyT.a+[...rubyT.base].length); });
-$('rbRead').addEventListener('keydown',e=>{ if(e.key==='Enter'&&!e.isComposing&&e.keyCode!==229){ e.preventDefault(); $('rbOk').click(); } if(e.key==='Escape') closeRuby(); });
-$('rbClose').addEventListener('click',closeRuby);
+$('rbRead').addEventListener('keydown',e=>{
+  if(e.isComposing||e.keyCode===229) return;
+  if(e.key==='Enter'){ e.preventDefault(); applyRuby(); }
+  else if(e.key==='Escape'){ e.preventDefault(); e.stopPropagation(); closeRuby(true); }
+});
 
-$('rubyPanel').addEventListener('click',e=>{ if(e.target===$('rubyPanel')) closeRuby(); });
+/* 枠の外を押したら、何も変えずに閉じる */
+document.addEventListener('pointerdown',e=>{ if(rubyT&&!$('rbPop').hidden&&!e.target.closest('#rbPop')) closeRuby(true); },true);
+window.addEventListener('scroll',()=>{ if(rubyT) placeRuby(); },{passive:true});
+window.addEventListener('resize',()=>{ if(rubyT) closeRuby(true); });
 const HIST_DEV=DEVICE, HIST_CUR=()=>Object.assign(editorRec(),{sample:!!(recs.get(curId)||{}).sample}), HIST_FLUSH=()=>saveLocalNow(), HIST_LIVE=()=>new Set(liveList().map(r=>r.id).concat(curId?[curId]:[]));
 /* ---------- 以前の版（この端末の中だけに残す） ----------
    原稿を開いたとき・別の端末の変更を受け取る前・書いている途中（30分ごと）に、原稿の全体を自動で残す。
@@ -3308,13 +3362,14 @@ async function renderHist(){
   else ul.innerHTML=mine.map(x=>{
     const dd=now==null?'':x.chars===now?'・今と同じ字数':x.chars>now?'・今より'+(x.chars-now).toLocaleString('ja-JP')+'字多い':'・今より'+(now-x.chars).toLocaleString('ja-JP')+'字少ない';
     const sel=histSel===x.k, pv=esc((x.d||'').replace(/\n+/g,'／').slice(0,200));
-    return `<li class="${sel?'sel':''}"><button type="button" data-k="${x.k}"><span class="t">${histWhen(x.at)}</span><span class="m">${HIST_WHY[x.why]||''}（${esc(x.dev||'')}）・${x.chars.toLocaleString('ja-JP')}字${dd}</span></button>`+
-      (sel?`<div class="hdet"><div class="hprev">${pv||'（本文なし）'}</div><div class="pbtns">${isCur?`<button type="button" data-cmp="${x.k}">今の原稿と比べる</button>`:''}<button type="button" class="solid" data-restore="${x.k}">この版に戻す</button></div></div>`:'')+'</li>';
+    const meta=((x.dev?esc(x.dev)+'で保存':'')+dd).replace(/^・/,'');
+    return `<li class="${sel?'sel':''}"><button type="button" data-k="${x.k}" aria-expanded="${sel}"><span class="ck"></span><span class="t">${histWhen(x.at)}<span class="w">${HIST_WHY[x.why]||''}</span></span><span class="m">${x.chars.toLocaleString('ja-JP')}文字</span></button>`+
+      (sel?`<div class="hdet">${meta?`<div class="hmeta">${meta}</div>`:''}<div class="hprev">${pv||'（本文なし）'}</div><div class="dact">${isCur?`<button type="button" data-cmp="${x.k}">今の原稿と比べる</button>`:''}<button type="button" class="pri" data-restore="${x.k}">この版に戻す</button></div></div>`:'')+'</li>';
   }).join('');
   const live=HIST_LIVE(), dead=new Map();
   all.forEach(x=>{ if(!live.has(x.doc)){ const o=dead.get(x.doc); if(!o||o.at<x.at) dead.set(x.doc,x); } });
   $('histDeadG').hidden=!dead.size;
-  $('histDead').innerHTML=[...dead.values()].sort((a,b)=>b.at-a.at).map(x=>`<li><button type="button" data-doc="${esc(String(x.doc))}"><span class="t">${esc(x.title||'無題')}</span><span class="m">最後の版：${histWhen(x.at)}</span></button></li>`).join('');
+  $('histDead').innerHTML=[...dead.values()].sort((a,b)=>b.at-a.at).map(x=>`<li><button type="button" data-doc="${esc(String(x.doc))}"><span class="ck"></span><span class="t">${esc(x.title||'無題')}</span><span class="m">最後の版 ${histWhen(x.at)}</span></button></li>`).join('');
 }
 async function histRestore(k){
   let x=null; try{ x=await htx('readonly',s=>s.get(k)); }catch(e){}
@@ -3460,10 +3515,11 @@ $('docsPanel').addEventListener('click',e=>{ if(e.target===$('docsPanel')) close
 /* ログインの入力欄は、「その他」を開いてログイン画面を表示している間だけ置く。
    ページにパスワード欄があると、iPadのSafariが本文の入力中にもパスワードの候補を出すため */
 const SY_FIELDS='<input id="syMail" type="email" inputmode="email" placeholder="メールアドレス" autocomplete="email" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="メールアドレス">'+
-  '<input id="syPass" type="password" placeholder="パスワード（6文字以上）" autocomplete="current-password" aria-label="パスワード">';
+  '<div class="lgrow"><input id="syPass" type="password" placeholder="パスワード（6文字以上）" autocomplete="current-password" aria-label="パスワード">'+
+  '<button id="syGo" type="button" class="off" aria-label="ログイン" title="ログイン"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>';
 function syncFields(){
   const want=!$('docsPanel').hidden&&!$('syncOut').hidden, box=$('syFields');
-  if(want&&!box.firstChild) box.innerHTML=SY_FIELDS;
+  if(want&&!box.firstChild){ box.innerHTML=SY_FIELDS; syGoState(); }
   else if(!want&&box.firstChild) box.innerHTML='';
 }
 new MutationObserver(syncFields).observe($('docsPanel'),{attributes:true,attributeFilter:['hidden']});
@@ -3552,13 +3608,24 @@ const authMsg=e=>AUTH_MSG[e&&e.code]||('ログインできませんでした（'
 async function doAuth(kind){
   const em=$('syMail').value.trim(), pw=$('syPass').value;
   $('syMsg').textContent='';
+  if(!em||!pw){ $('syMsg').textContent='メールアドレスとパスワードを入力してください'; (em?$('syPass'):$('syMail')).focus(); return; }
   try{
     if(kind==='signup') await FB.createUserWithEmailAndPassword(auth,em,pw);
     else await FB.signInWithEmailAndPassword(auth,em,pw);
-    $('syPass').value=''; toast(kind==='signup'?'登録しました。同期を始めます':'ログインしました。同期を始めます');
+    $('syPass').value=''; closeDP(); toast(kind==='signup'?'登録しました。同期を始めます':'ログインしました。同期を始めます');
   }catch(e){ $('syMsg').textContent=authMsg(e); }
 }
-$('syLogin').addEventListener('click',()=>doAuth('login'));
+/* パスワード欄の右端の「→」がログインのボタン。どちらかの欄が空のあいだは薄く表示する
+   （パスワードの自動入力で入力のお知らせが来ないこともあるため、押せないようにはせず、押したときに確かめる） */
+function syGoState(){ const g=$('syGo'), m=$('syMail'), p=$('syPass'); if(g&&m&&p) g.classList.toggle('off',!(m.value.trim()&&p.value)); }
+$('syFields').addEventListener('input',syGoState);
+$('syFields').addEventListener('change',syGoState);
+$('syFields').addEventListener('click',e=>{ if(e.target.closest('#syGo')) doAuth('login'); });
+$('syFields').addEventListener('keydown',e=>{
+  if(e.key!=='Enter'||e.isComposing||e.keyCode===229) return;
+  if(e.target.id==='syMail'){ e.preventDefault(); $('syPass').focus(); }
+  else if(e.target.id==='syPass'){ e.preventDefault(); doAuth('login'); }
+});
 $('sySignup').addEventListener('click',()=>doAuth('signup'));
 $('syForgot').addEventListener('click',async()=>{
   const em=$('syMail').value.trim();
@@ -3640,33 +3707,37 @@ applyLint();
      片方にしかない関数は typeof で確かめてから使う */
 const IS_WEB=typeof liveList==='function';
 const prepMenu=async()=>{ if(IS_WEB){ try{ await saveLocalNow(); }catch(e){} } };
-function recentDocs(){
-  if(IS_WEB) return liveList().slice(0,3).map(x=>({id:x.id,t:x.id===curId?title:x.title}));
-  if(typeof list!=='undefined'&&mode==='server') return list.slice(0,3).map(x=>({id:x.id,t:x.id===curId?title:x.title}));
-  return [];
-}
 async function openMan(){
   ta.blur(); if(IS_WEB){ try{ await saveLocalNow(); }catch(e){} }
   $('manPanel').hidden=false; renderList();
   if(!IS_WEB&&mode==='server'){ try{ await flushSync(); await refreshList(); }catch(e){} renderList(); }
 }
-async function openSync(){ ta.blur(); $('syMsg').textContent=''; try{ await saveLocalNow(); }catch(e){} $('docsPanel').hidden=false; renderList(); }
-const syncHint=()=>!CFG?'同期なし':(uid?'ログイン中':'未ログイン');
+async function openSync(){
+  ta.blur(); $('syMsg').textContent=''; try{ await saveLocalNow(); }catch(e){}
+  $('docsTitle').textContent=CFG?'ログイン':'同期';
+  $('docsPanel').hidden=false; renderList();
+  if(CFG&&!uid) setTimeout(()=>{ const m=$('syMail'); if(m&&!m.value) m.focus(); },60);
+}
+/* 「その他」の同期の行（Version 1.31）：未ログインは「ログイン…」、ログイン中は「今すぐ同期」「ログアウト」 */
+function syncRows(){
+  if(!CFG) return [{open:openSync,label:'同期…',hint:'同期なし'}];
+  if(!uid) return [{open:openSync,label:'ログイン…'}];
+  return [{act:'syNow',label:'今すぐ同期',hint:lastSync?shortDate(lastSync)+' に同期済み':'まだ同期していません'},{act:'syLogout',label:'ログアウト',hint:userEmail||''}];
+}
 const MENUS={
   bMan:()=>{
-    const R=recentDocs();
     return [
       {act:'pNew',label:'新しい原稿'},
       {open:openMan,label:'原稿を開く…'},
       {act:'pImport',label:'テキストを読み込む…'},
-      ...(R.length?[{cap:'最近の原稿'},...R.map(x=>({doc:x.id,label:x.t||'無題',on:x.id===curId}))]:[]),
       '-',
       {act:'pTxt',label:'テキストで書き出す'},
       {act:'pPdf',label:'PDFで書き出す…'},
       {act:'pCopy',label:'本文をコピー'},
       '-',
       {act:'pHist',label:'以前の版…'},
-      {open:()=>{ ta.blur(); $('bakPanel').hidden=false; },label:'バックアップ…'},
+      {act:'pBackup',label:'バックアップを保存'},
+      ...(IS_WEB?[{act:'pRestore',label:'バックアップから読み込む…'}]:[]),
       '-',
       {open:()=>{ ta.blur(); $('delName').textContent=title||'無題'; $('delPanel').hidden=false; },label:'この原稿を削除…',danger:true}
     ];
@@ -3688,7 +3759,7 @@ const MENUS={
     {chk:'pCast',label:'登場人物表'},
     {chk:'pSyn',label:'あらすじ'},
     '-',
-    ...(IS_WEB?[{open:openSync,label:'同期…',hint:syncHint()}]:[]),
+    ...(IS_WEB?syncRows():[]),
     {open:()=>{ ta.blur(); renderList(); $('helpPanel').hidden=false; },label:'ヘルプ…'}
   ]
 };
@@ -3837,13 +3908,89 @@ window.addEventListener('keydown',e=>{
 },true);
 window.addEventListener('resize',()=>{ if(menuFor) closeMenu(); });
 /* ボックスの「閉じる」と、外側を押したときの閉じ方 */
-[['bakPanel','bkClose'],['delPanel','dlClose'],['helpPanel','hpClose']].forEach(([p,c])=>{
+[['delPanel','dlClose'],['helpPanel','hpClose']].forEach(([p,c])=>{
   $(c).addEventListener('click',()=>$(p).hidden=true);
   $(p).addEventListener('click',e=>{ if(e.target===$(p)) $(p).hidden=true; });
 });
 /* 削除のボックス：「削除する」「やめる」のどちらでもボックスを閉じる（削除の処理は、これまでの「削除する」のボタンの処理が行う） */
 $('pDelYes').addEventListener('click',()=>{ $('delPanel').hidden=true; });
 $('pDelNo').addEventListener('click',()=>{ $('delPanel').hidden=true; });
+
+/* ---------- Version 1.31：メニューとボックスの見直し ----------
+   ・日付の短い書き方（原稿の一覧・同期の行）
+   ・ボックスの横の小さなメニュー（PDFの「よく使う組み方」と文字の大きさ）
+   ・ルビの入力枠の位置
+   ・Escでボックスを閉じる */
+function shortDate(t){
+  if(!t) return '';
+  const d=new Date(t), n=new Date(), hm=d.getHours()+':'+String(d.getMinutes()).padStart(2,'0');
+  return (d.getFullYear()===n.getFullYear()?'':d.getFullYear()+'/')+(d.getMonth()+1)+'/'+d.getDate()+' '+hm;
+}
+/* ボックスの中の小さなメニュー：押したボタンの下に開き、選ぶと閉じる */
+let popFor=null, popItems=[];
+function closePop(back){
+  if(!popFor) return;
+  const b=popFor; popFor=null; popItems=[];
+  b.setAttribute('aria-expanded','false');
+  $('popMenu').hidden=true; $('popMenu').innerHTML='';
+  if(back) b.focus({preventScroll:true});
+}
+function popMenu(btn,items,align){
+  if(popFor===btn){ closePop(); return; }
+  closePop();
+  const byKey=btn.matches(':focus-visible');
+  popFor=btn; popItems=items; btn.setAttribute('aria-expanded','true');
+  const m=$('popMenu');
+  m.innerHTML=items.map((it,i)=>`<button type="button" class="mrow" role="menuitemradio" aria-checked="${!!it.on}" data-i="${i}"><span class="mck">${it.on?'✓':''}</span><span class="mlb">${esc(it.label)}</span></button>`).join('');
+  m.style.left='0px'; m.style.top='0px'; m.hidden=false;
+  const r=btn.getBoundingClientRect(), w=m.offsetWidth, h=m.offsetHeight;
+  let x=align==='right'?r.right-w+4:r.left-4; x=Math.max(8,Math.min(x,innerWidth-w-8));
+  let y=r.bottom+4; if(y+h>innerHeight-8) y=Math.max(8,r.top-h-4);
+  m.style.left=Math.round(x)+'px'; m.style.top=Math.round(y)+'px';
+  if(byKey){ const f=m.querySelector('[aria-checked="true"]')||m.querySelector('button'); if(f) f.focus({preventScroll:true}); }
+}
+$('popMenu').addEventListener('mousedown',e=>{ if(e.target.closest('button')) e.preventDefault(); });
+$('popMenu').addEventListener('click',e=>{
+  const b=e.target.closest('button[data-i]'); if(!b) return;
+  const it=popItems[+b.dataset.i], back=e.detail===0; closePop(back);
+  if(it&&it.act) it.act();
+});
+document.addEventListener('pointerdown',e=>{ if(popFor&&!e.target.closest('#popMenu')&&!popFor.contains(e.target)) closePop(); },true);
+document.addEventListener('scroll',e=>{ if(popFor&&!(e.target&&e.target.closest&&e.target.closest('#popMenu'))) closePop(); },true);
+window.addEventListener('resize',()=>closePop());
+window.addEventListener('keydown',e=>{
+  if(!popFor) return;
+  if(e.key==='Escape'){ e.preventDefault(); e.stopImmediatePropagation(); closePop(true); return; }
+  if(e.key==='Tab'){ closePop(); return; }
+  if(e.key==='ArrowDown'||e.key==='ArrowUp'){
+    const bs=[...$('popMenu').querySelectorAll('button')]; if(!bs.length) return;
+    e.preventDefault(); e.stopImmediatePropagation();
+    const k=bs.indexOf(document.activeElement);
+    bs[k<0?(e.key==='ArrowDown'?0:bs.length-1):(k+(e.key==='ArrowDown'?1:-1)+bs.length)%bs.length].focus();
+  }
+},true);
+/* ルビの入力枠：選んだ範囲の右に置く（入らないときは左）。上端は選んだ範囲の上端にそろえる */
+function placeRuby(){
+  const p=$('rbPop'); if(p.hidden) return;
+  const rs=[...selLayer.children].map(d=>d.getBoundingClientRect()).filter(r=>r.width>0||r.height>0);
+  let L0,R0,T0;
+  if(rs.length){ L0=Math.min(...rs.map(r=>r.left)); R0=Math.max(...rs.map(r=>r.right)); T0=Math.min(...rs.map(r=>r.top)); }
+  else { const c=caretEl.getBoundingClientRect(); L0=c.left; R0=c.right; T0=c.top; }
+  const w=p.offsetWidth, h=p.offsetHeight, top0=topEdge()+8;
+  let x=R0+14; if(x+w>innerWidth-8) x=L0-14-w;
+  x=Math.max(8,Math.min(x,innerWidth-w-8));
+  const y=Math.max(top0,Math.min(T0-4,innerHeight-h-8));
+  p.style.left=Math.round(x)+'px'; p.style.top=Math.round(y)+'px';
+}
+/* Escで、いちばん上に開いているボックスを閉じる（文字の変換中は除く） */
+window.addEventListener('keydown',e=>{
+  if(e.key!=='Escape'||e.isComposing||e.keyCode===229||menuFor||popFor) return;
+  const open=[...document.querySelectorAll('.scrim')].filter(s=>!s.hidden); if(!open.length) return;
+  e.preventDefault(); e.stopPropagation();
+  const s=open[open.length-1];
+  if(s.id==='docsPanel'||s.id==='manPanel') closeDP(); else s.hidden=true;
+  if(open.length===1) ta.focus({preventScroll:true});
+},true);
 
 /* ---------- 起動 ---------- */
 async function boot(){
