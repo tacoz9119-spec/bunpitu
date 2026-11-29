@@ -682,6 +682,15 @@ html.ipad .mm .mrow,html.ipad .mm .mcho,html.ipad .mm .mcho button{height:40px;m
 .mm .mrow.open{background:var(--pill)}
 #subMenu{min-width:168px;z-index:56}
 html.ipad #subMenu{min-width:200px}
+/* ===== 角の丸みを3段階（大8px・中5px・小4px）にそろえる（Version 1.30） =====
+   今の値から置き換え：11px以上→8px、8〜10px→5px、5〜7px→4px。4px以下・0・円はそのまま。
+   上部の帯の1行（題名から雲の記号まで）と、集中モードの「戻る」ボタンは今のまま */
+.panel{border-radius:8px}
+#toast,.pdres,#cmpBody .hunk{border-radius:5px}
+.fbox input,.nbox textarea,.num input,#pdfPanel .num input,.sybox input,.rbread,#fbText{border-radius:5px}
+.mm,#ctxMenu,#docList,#histList,#histDead{border-radius:8px}   /* メニュー・一覧の枠は大（3段階の分け方による） */
+.panel button,.frow button,#olList .grip,#ctxMenu button{border-radius:4px}
+#olList button,#olList li.lifting,#rList button,#fList button,#lList button{border-radius:5px}   /* 選んでいる行・マウスを載せた行の背景は中（3段階の分け方による） */
 </style>
 </head>
 <body>
@@ -881,7 +890,7 @@ html.ipad #subMenu{min-width:200px}
     <div class="pgroup">
       <h3>書体とバージョン</h3>
       <div class="small aux">画面の書体：Noto Serif JP・Noto Sans JP（SIL Open Font License 1.1）</div>
-      <div class="small aux" id="verLine">Version 1.29</div>
+      <div class="small aux" id="verLine">Version 1.30</div>
     </div>
   </div>
 </div>
