@@ -996,7 +996,7 @@ html.ipad #outline .clist .crow{min-height:32px;padding:5px 4px}
     </div>
     <div class="pgroup">
       <h3>人物</h3>
-      <div class="small">「人物一覧」の「＋追加」で、人物を1人ずつ加えます（Enterで追加し、続けて入力できます。Escで終わります）。人物を押すと直せます。直している欄の下の「上へ」「下へ」で並べ替え、「削除」で消せます。Macでは、人物を右クリックしても選べます。</div>
+      <div class="small">「人物一覧」の「＋追加」で、人物を1人ずつ加えます（Enterで追加、Escでやめます）。人物を押すと直せます。直している欄の下の「上へ」「下へ」で並べ替え、「削除」で消せます。Macでは、人物を右クリックしても選べます。</div>
     </div>
     <div class="pgroup">
       <h3>外見</h3>
@@ -1007,7 +1007,7 @@ html.ipad #outline .clist .crow{min-height:32px;padding:5px 4px}
     <div class="pgroup">
       <h3>書体とバージョン</h3>
       <div class="small aux">画面の書体：Noto Serif JP・Noto Sans JP（SIL Open Font License 1.1）</div>
-      <div class="small aux" id="verLine">Version 1.39</div>
+      <div class="small aux" id="verLine">Version 1.40</div>
     </div>
   </div>
 </div>
@@ -2155,7 +2155,7 @@ function renderCast(force){
 }
 function castForm(t,edit){
   return `<div class="bform"><input type="text" value="${esc(t)}" placeholder="${edit?'':'人物の名前'}" aria-label="${edit?'人物を直す':'人物を追加'}" autocomplete="off" spellcheck="false">`+
-    `<div class="hint">${edit?'Enterで決定・Escでやめる':'Enterで追加・Escで終わる'}</div>`+
+    `<div class="hint">${edit?'Enterで決定・Escでやめる':'Enterで追加・Escでやめる'}</div>`+
     (edit?'<div class="cops"><button type="button" class="lnk" data-op="up">上へ</button><button type="button" class="lnk" data-op="down">下へ</button><button type="button" class="lnk" data-op="del">削除</button></div>':'')+'</div>';
 }
 function castMove(i,d){
@@ -2187,7 +2187,7 @@ $('castList').addEventListener('keydown',e=>{
   const L=castLines();
   if(castEdit>=0){
     if(v){ L[castEdit]=v; castEdit=-1; setCast(L); } else castDel(castEdit);
-  } else if(v){ setCast([...L,v]); }   /* 続けて加えられるよう、欄は開いたまま */
+  } else if(v){ castAdding=false; setCast([...L,v]); }   /* 加えたら欄を閉じる（次の人物は、また「＋追加」から）1.40 */
   else { castAdding=false; renderCast(true); }
 });
 $('castList').addEventListener('focusout',e=>{
