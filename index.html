@@ -781,8 +781,14 @@ html.ipadapp #sLine2:not(:has(>#sSel:not([hidden]),>#sBk:not([hidden]))){display
 html.ipadapp .stats{display:flex;flex-direction:row;align-items:center;justify-content:flex-end}
 html.ipadapp #syncMark{display:inline-flex}
 
-/* 左パネルの幅：298px→277px（Version 1.36） */
-#outline{flex:0 0 277px;width:277px}
+/* 左パネルとタブ（Version 1.37・Writer 1.12と同じ）
+   幅245px、左右の余白12px（右は区切り線1pxを含めずに12px）で、タブを並べられる幅は220px。
+   タブの左右の余白は7px（シリーズの決まりの12pxに対する例外。Writer・Hongaki・Bunpituで共通）。
+   タブの文字はプロポーショナルの字詰め（palt）にし、余った幅はタブとタブのあいだに均等に配る。
+   左端のタブの左端と右端のタブの右端は、パネルの内側の両端にそろう。選んだタブの下線は、文字＋左右の余白の長さ */
+#outline{flex:0 0 245px;width:245px;padding-right:12px}
+#outline .tabs{justify-content:space-between;width:100%}
+#outline .tabs button{padding:0 7px!important;font-feature-settings:"palt";flex:0 0 auto}
 </style>
 </head>
 <body>
@@ -972,7 +978,7 @@ html.ipadapp #syncMark{display:inline-flex}
     <div class="pgroup">
       <h3>書体とバージョン</h3>
       <div class="small aux">画面の書体：Noto Serif JP・Noto Sans JP（SIL Open Font License 1.1）</div>
-      <div class="small aux" id="verLine">Version 1.36</div>
+      <div class="small aux" id="verLine">Version 1.37</div>
     </div>
   </div>
 </div>
