@@ -400,8 +400,6 @@ html.wmedium .ch.hd{font-weight:500;-webkit-text-stroke:.03em currentColor}
 #tabPeople{gap:10px;padding-bottom:8px}
 .clink{margin-left:8px;font-weight:400;letter-spacing:0;color:var(--muted)}
 #nt-cast{min-height:10.3em}
-#pmemoBox{flex:1 1 auto;min-height:0}
-#nt-pmemo{flex:1 1 auto;min-height:12em;resize:none}
 #plotBox{flex:1 1 auto;min-height:0}
 #nt-memo{flex:1 1 auto;min-height:12em;resize:none}
 /* ページのまわりの灰色の幅を、上下左右とページのあいだでそろえる */
@@ -809,7 +807,7 @@ html.ipad #outline .clist .crow{min-height:32px;padding:5px 4px}
 #outline .clist .cops button.lnk{border:0;background:transparent;padding:0;min-height:0;font-size:12px;color:var(--ink);text-decoration:underline;width:auto}
 .clist .cempty{margin:0;padding:2px}
 #castBox{margin-bottom:0;padding-bottom:16px;border-bottom:1px solid var(--edge)}
-#pmemoBox{margin-top:12px}
+#psetBox{margin-top:12px;display:flex;flex-direction:column}
 
 /* ===== ヘルプ（Version 1.42：Hongaki 1.81・Writer と同じ形）===== */
 #helpPanel .panel{width:min(720px,calc(100vw - 32px));max-width:none;gap:0}
@@ -821,6 +819,19 @@ html.ipad #outline .clist .crow{min-height:32px;padding:5px 4px}
 #helpPanel .hfoot{font-size:12px;line-height:1.7;color:var(--muted);margin-top:14px}
 #helpPanel .hfoot+.hfoot{margin-top:2px}
 #helpPanel .hver{font-size:12px;color:var(--muted);margin-top:14px}
+
+/* 人物設定（Version 1.44）：Writer の「この原稿のメモ」と同じカード */
+.plist{display:flex;flex-direction:column;gap:6px}
+#outline .plist .pcard{display:block;width:100%;text-align:left;border:1px solid var(--edge);border-radius:5px;background:var(--paper);padding:8px 10px;
+  font-size:13px;line-height:1.6;color:var(--ink);white-space:pre-wrap;overflow-wrap:anywhere;font-weight:400;min-height:0;cursor:pointer}
+#outline .plist .pcard:hover{border-color:var(--rule,var(--muted))}
+.plist .bform{background:var(--desk);border-radius:5px;padding:8px 10px 6px;display:flex;flex-direction:column;gap:4px}
+.plist .bform textarea{width:100%;box-sizing:border-box;border:0;border-bottom:1px solid var(--edge);border-radius:0;background:transparent;font:inherit;font-size:14px;line-height:1.5;color:var(--ink);resize:none;outline:none;padding:0 0 4px;overflow:hidden;min-height:0}
+.plist .bform textarea:focus{border-bottom-color:var(--accent)}
+.plist .bform .hint{font-size:12px;color:var(--muted)}
+.plist .cops{display:flex;gap:16px}
+#outline .plist .cops button.lnk{border:0;background:transparent;padding:0;min-height:0;font-size:12px;color:var(--ink);text-decoration:underline;width:auto}
+.plist .cempty{margin:0;padding:2px}
 </style>
 </head>
 <body>
@@ -882,7 +893,10 @@ html.ipad #outline .clist .crow{min-height:32px;padding:5px 4px}
       <textarea id="nt-cast" data-key="cast" hidden aria-hidden="true" tabindex="-1"></textarea>
       <div class="clist" id="castList"></div>
     </div>
-    <div class="nbox csec" id="pmemoBox"><div class="chead"><label for="nt-pmemo">人物メモ</label></div><textarea id="nt-pmemo" data-key="pmemo"></textarea></div>
+    <div class="csec" id="psetBox">
+      <div class="chead"><b>人物設定<small id="psetN"></small></b><button type="button" class="add" id="psetAdd">＋追加</button></div>
+      <div class="plist" id="psetList"></div>
+    </div>
   </section>
 
   <section class="tab" id="tabNotes" hidden>
@@ -982,7 +996,7 @@ html.ipad #outline .clist .crow{min-height:32px;padding:5px 4px}
       <tr><th>元に戻す</th><td>⌘Z（やり直しは⇧⌘Z）</td></tr>
       <tr><th>ページの移動</th><td>帯の矢印。1ページずつ、または10ページずつ進む・戻る</td></tr>
       <tr><th>目次</th><td>左パネルの「目次」タブ。見出しを押すとその位置に移る。つまみをドラッグすると、次の見出しまでの本文ごと並べ替える</td></tr>
-      <tr><th>人物</th><td>「人物」タブ。「人物一覧」は「＋追加」で1人ずつ加え、押して直す</td></tr>
+      <tr><th>人物</th><td>「人物」タブ。「人物一覧」と「人物設定」は、「＋追加」で1件ずつ加え、押して直す。Enterかほかの場所を押すと決まり、Escで直す前に戻る</td></tr>
       <tr><th>メモ</th><td>「メモ」タブ。原稿ごとに1つ。テキストには書き出されない</td></tr>
       <tr><th>校正</th><td>「校正」タブ。閉じていないカッコ・句読点の重複・半角の空白・字下げ漏れなどを指摘する</td></tr>
       <tr><th>検索</th><td>左パネルの「検索」タブか⌘F。Enterで次、⇧Enterで前へ。置き換える語を入れて「置換」「すべて置換」。「ルビの一覧」では、付けたルビを一覧にする</td></tr>
@@ -996,7 +1010,7 @@ html.ipad #outline .clist .crow{min-height:32px;padding:5px 4px}
       <tr><th>読み込みと書き出し</th><td>「原稿」メニューの「テキストを読み込む…」「テキストで書き出す」「PDFで書き出す…」「本文をコピー」。PDFはA4横で、字詰めや余白はボックスで決める。テキストではルビを「親文字（よみ）」の形にする</td></tr>
     </table>
     <div class="hfoot" id="saveNote">原稿はこの端末の中に保存します。「その他」の「ログイン…」でログインすると、ほかの端末と同期します。</div>
-    <div class="hver" id="verLine">Bunpitu Version 1.43</div>
+    <div class="hver" id="verLine">Bunpitu Version 1.44</div>
   </div>
 </div>
 <!-- メニューの項目が操作する部品（画面には出さない） -->
@@ -2039,7 +2053,7 @@ function updatePanels(){
   /* 人物・メモ：原稿を切り替えたときだけ書き直す */
   if(pplFor!==curId){ pplFor=curId; migratePeople(); }
   if(notesFor!==curId){ notesFor=curId; document.querySelectorAll('.nbox textarea').forEach(el=>{ el.value=notes[el.dataset.key]||''; }); }
-  syncCastBox(); renderCast();
+  syncCastBox(); renderCast(); renderPset();
   if(tab==='find'){ renderFindList(); if(rubyMode) renderRubyList(); }
   if(tab==='lint') renderLintList();
 }
@@ -2208,6 +2222,94 @@ $('castList').addEventListener('contextmenu',e=>{
   const b=e.target.closest('.crow'); if(!b||castLocked()) return;
   e.preventDefault(); const i=+b.dataset.i;
   popMenu(b,[{label:'直す',act:()=>{ castAdding=false; castEdit=i; renderCast(true); }},{label:'上へ',act:()=>castMove(i,-1)},{label:'下へ',act:()=>castMove(i,1)},{label:'削除',act:()=>castDel(i)}],'left');
+});
+
+/* ---------- 人物設定（Version 1.44：Writer の「この原稿のメモ」と同じカード） ----------
+   人物ごとの設定を1枚ずつのカードにする。データは notes.pset（文字の配列）。
+   前の「人物メモ」（notes.pmemo）に書いた内容は、最初に変えたときに1枚のカードに移す。
+   「＋追加」で最後に加え、カードを押すとその場で直せる（下の「上へ」「下へ」「削除」でも動かせる）。
+   Enterか、ほかの場所を押すと決まる。Shift＋Enterで改行、Escで直す前に戻る */
+let psetShown=null, psetEdit=-1, psetAdding=false, psetSkipClick=false, psetRendering=false;
+function psetList(){
+  if(Array.isArray(notes.pset)) return notes.pset.slice();
+  return notes.pmemo&&notes.pmemo.trim()?[notes.pmemo.replace(/\s+$/,'')]:[];
+}
+function setPset(list){
+  list=list.map(t=>t.replace(/\s+$/,'')).filter(t=>t.trim());
+  if(list.length) notes.pset=list; else delete notes.pset;
+  delete notes.pmemo;
+  markDirty(); saveCache();
+  psetShown=null; renderPset();
+}
+function psetForm(t,edit){
+  return `<div class="bform pedit"><textarea rows="${edit?1:2}" aria-label="${edit?'人物設定を直す':'人物設定を追加'}" placeholder="${edit?'':'人物の設定'}" spellcheck="false">${esc(t)}</textarea>`+
+    `<div class="hint">${edit?'Enterで決定':'Enterで追加'}・Shift＋Enterで改行・Escでやめる</div>`+
+    (edit?'<div class="cops"><button type="button" class="lnk" data-op="up">上へ</button><button type="button" class="lnk" data-op="down">下へ</button><button type="button" class="lnk" data-op="del">削除</button></div>':'')+'</div>';
+}
+function fitPset(t){ t.style.height='auto'; t.style.height=t.scrollHeight+'px'; }
+function renderPset(force){
+  const L=psetList(), key=JSON.stringify([L,psetEdit,psetAdding]);
+  if(!force&&psetShown===key) return;
+  psetShown=key;
+  $('psetN').textContent=L.length?L.length+'件':'';
+  let h=L.map((t,i)=>i===psetEdit?psetForm(t,true):`<button type="button" class="pcard" data-i="${i}">${esc(t)}</button>`).join('');
+  if(psetAdding) h+=psetForm('',false);
+  if(!L.length&&!psetAdding) h='<p class="small cempty">「＋追加」で、人物ごとの設定を1枚ずつ書き留めます。</p>';
+  psetRendering=true; try{ $('psetList').innerHTML=h; } finally{ psetRendering=false; }
+  const f=$('psetList').querySelector('.pedit textarea');
+  if(f){ fitPset(f); f.focus({preventScroll:true}); const q=f.value.length; f.setSelectionRange(q,q); f.scrollIntoView({block:'nearest'}); }
+}
+function psetCommit(){
+  const f=$('psetList').querySelector('.pedit textarea'); if(!f||(psetEdit<0&&!psetAdding)) return;
+  const v=f.value.replace(/\s+$/,'').replace(/^\n+/,''), L=psetList();
+  if(psetEdit>=0){
+    const i=psetEdit; psetEdit=-1;
+    if(v.trim()&&v!==L[i]){ L[i]=v; setPset(L); } else renderPset(true);   /* 空にしたときは消さずに元のまま（消すときは「削除」） */
+  } else {
+    psetAdding=false;
+    if(v.trim()) setPset([...L,v]); else renderPset(true);
+  }
+}
+function psetMove(i,d){ const L=psetList(), j=i+d; if(j<0||j>=L.length) return i; [L[i],L[j]]=[L[j],L[i]]; setPset(L); return j; }
+$('psetAdd').addEventListener('click',()=>{ if(castLocked()) return; psetEdit=-1; psetAdding=true; renderPset(true); });
+$('psetList').addEventListener('click',e=>{
+  if(psetSkipClick){ psetSkipClick=false; return; }
+  if(castLocked()) return;
+  const op=e.target.closest('[data-op]');
+  if(op){
+    const i=psetEdit; if(i<0) return;
+    if(op.dataset.op==='del'){ psetEdit=-1; setPset(psetList().filter((_,k)=>k!==i)); toast('人物設定を1件削除しました'); return; }
+    const f=$('psetList').querySelector('.pedit textarea'), v=f?f.value.replace(/\s+$/,''):'';
+    if(v.trim()&&v!==psetList()[i]){ const L=psetList(); L[i]=v; setPset(L); }   /* 直しかけの内容を決めてから動かす */
+    psetEdit=psetMove(i,op.dataset.op==='up'?-1:1); renderPset(true);
+    return;
+  }
+  const b=e.target.closest('.pcard'); if(!b||getSelection().toString()) return;
+  psetAdding=false; psetEdit=+b.dataset.i; renderPset(true);
+});
+$('psetList').addEventListener('mousedown',e=>{ if(e.target.closest('[data-op]')) e.preventDefault(); });
+$('psetList').addEventListener('input',e=>{ if(e.target.matches('.pedit textarea')) fitPset(e.target); });
+$('psetList').addEventListener('keydown',e=>{
+  const f=e.target.closest('.pedit textarea'); if(!f||e.isComposing||e.keyCode===229) return;
+  if(e.key==='Escape'){ e.preventDefault(); e.stopPropagation(); psetEdit=-1; psetAdding=false; renderPset(true); return; }
+  if(e.key==='Enter'&&!e.shiftKey){ e.preventDefault(); psetCommit(); }
+});
+$('psetList').addEventListener('focusout',e=>{
+  if(psetRendering||!e.target.closest('.pedit textarea')) return;
+  if(e.relatedTarget&&e.relatedTarget.closest&&e.relatedTarget.closest('.pedit')) return;
+  psetCommit();
+});
+document.addEventListener('pointerdown',e=>{
+  psetSkipClick=false;
+  const fm=$('psetList').querySelector('.pedit'); if(!fm||fm.contains(e.target)) return;
+  const card=e.target.closest&&e.target.closest('#psetList .pcard');
+  psetCommit();
+  if(card&&!castLocked()){ e.preventDefault(); psetAdding=false; psetEdit=+card.dataset.i; renderPset(true); psetSkipClick=true; }
+},true);
+$('psetList').addEventListener('contextmenu',e=>{
+  const b=e.target.closest('.pcard'); if(!b||castLocked()) return;
+  e.preventDefault(); const i=+b.dataset.i;
+  popMenu(b,[{label:'直す',act:()=>{ psetAdding=false; psetEdit=i; renderPset(true); }},{label:'上へ',act:()=>psetMove(i,-1)},{label:'下へ',act:()=>psetMove(i,1)},{label:'削除',act:()=>{ setPset(psetList().filter((_,k)=>k!==i)); toast('人物設定を1件削除しました'); }}],'left');
 });
 
 function scrollToCaret(){
