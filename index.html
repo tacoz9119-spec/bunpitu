@@ -814,11 +814,11 @@ html.ipad #outline .clist .crow{min-height:32px;padding:5px 4px}
 /* ===== ヘルプ（Version 1.42：Hongaki 1.81・Writer と同じ形）===== */
 #helpPanel .panel{width:min(720px,calc(100vw - 32px));max-width:none;gap:0}
 #helpPanel .phead{margin-bottom:12px}
-#helpPanel .htbl{width:100%;border-collapse:collapse;font-size:14px;line-height:1.6;font-feature-settings:"palt"}
-#helpPanel .htbl th,#helpPanel .htbl td{text-align:left;vertical-align:top;padding:8px 0;border-bottom:1px solid var(--edge)}
+#helpPanel .htbl{width:100%;border-collapse:collapse;font-size:13px;line-height:1.5;font-feature-settings:"palt"}   /* 1.43：文字の大きさと行間を Writer に合わせる */
+#helpPanel .htbl th,#helpPanel .htbl td{text-align:left;vertical-align:top;padding:4px 0;border-bottom:1px solid var(--edge)}
 #helpPanel .htbl th{width:1px;padding-right:20px;font-weight:400;color:var(--muted);white-space:nowrap}
 #helpPanel .htbl td{color:var(--ink)}
-#helpPanel .hfoot{font-size:12px;line-height:1.6;color:var(--muted);margin-top:14px}
+#helpPanel .hfoot{font-size:12px;line-height:1.7;color:var(--muted);margin-top:14px}
 #helpPanel .hfoot+.hfoot{margin-top:2px}
 #helpPanel .hver{font-size:12px;color:var(--muted);margin-top:14px}
 </style>
@@ -996,8 +996,7 @@ html.ipad #outline .clist .crow{min-height:32px;padding:5px 4px}
       <tr><th>読み込みと書き出し</th><td>「原稿」メニューの「テキストを読み込む…」「テキストで書き出す」「PDFで書き出す…」「本文をコピー」。PDFはA4横で、字詰めや余白はボックスで決める。テキストではルビを「親文字（よみ）」の形にする</td></tr>
     </table>
     <div class="hfoot" id="saveNote">原稿はこの端末の中に保存します。「その他」の「ログイン…」でログインすると、ほかの端末と同期します。</div>
-    <div class="hfoot">画面の書体：Noto Serif JP・Noto Sans JP（SIL Open Font License 1.1）</div>
-    <div class="hver" id="verLine">Bunpitu Version 1.42</div>
+    <div class="hver" id="verLine">Bunpitu Version 1.43</div>
   </div>
 </div>
 <!-- メニューの項目が操作する部品（画面には出さない） -->
