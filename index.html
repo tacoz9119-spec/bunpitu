@@ -810,6 +810,17 @@ html.ipad #outline .clist .crow{min-height:32px;padding:5px 4px}
 .clist .cempty{margin:0;padding:2px}
 #castBox{margin-bottom:0;padding-bottom:16px;border-bottom:1px solid var(--edge)}
 #pmemoBox{margin-top:12px}
+
+/* ===== ヘルプ（Version 1.42：Hongaki 1.81・Writer と同じ形）===== */
+#helpPanel .panel{width:min(720px,calc(100vw - 32px));max-width:none;gap:0}
+#helpPanel .phead{margin-bottom:12px}
+#helpPanel .htbl{width:100%;border-collapse:collapse;font-size:14px;line-height:1.6;font-feature-settings:"palt"}
+#helpPanel .htbl th,#helpPanel .htbl td{text-align:left;vertical-align:top;padding:8px 0;border-bottom:1px solid var(--edge)}
+#helpPanel .htbl th{width:1px;padding-right:20px;font-weight:400;color:var(--muted);white-space:nowrap}
+#helpPanel .htbl td{color:var(--ink)}
+#helpPanel .hfoot{font-size:12px;line-height:1.6;color:var(--muted);margin-top:14px}
+#helpPanel .hfoot+.hfoot{margin-top:2px}
+#helpPanel .hver{font-size:12px;color:var(--muted);margin-top:14px}
 </style>
 </head>
 <body>
@@ -964,51 +975,29 @@ html.ipad #outline .clist .crow{min-height:32px;padding:5px 4px}
 <div class="scrim" id="helpPanel" hidden>
   <div class="panel" role="dialog" aria-labelledby="helpTitle">
     <div class="phead"><h2 id="helpTitle">ヘルプ</h2><button id="hpClose" type="button" class="xclose" aria-label="閉じる" title="閉じる"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M3.5 3.5l9 9M12.5 3.5l-9 9" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" fill="none"/></svg></button></div>
-    <div class="pgroup">
-      <h3>原稿の保存</h3>
-      <div class="small" id="saveNote">原稿はこの端末の中に保存され、ログインしていれば同期用のサーバー（Firebase）にも送られます。「テキストを読み込む」で読み込んだテキストは新しい原稿として追加され、「第一章」「プロローグ」などで始まる行は見出しになります。</div>
-    </div>
-    <div class="pgroup">
-      <h3>書き出し</h3>
-      <div class="small" id="exportNote">テキストでは、ルビを「親文字（よみ）」の形にし、傍点の記号は外します。人物とメモはテキストには書き出されません。iPadでは共有の画面が開くので、「“ファイル”に保存」などを選んでください。</div>
-      <div class="small">PDFは、A4横置きで作ります。字詰め・書体・文字の大きさ・余白は「PDFで書き出す…」で開くボックスで決め、原稿ごとに記憶されます。「よく使う組み方」から、決まった字詰めを選ぶこともできます。ページ番号は本文の各ページの下の中央に入り、改ページを入れたところからは新しいページに続けます。表紙の題名には、上の「題名」欄の文字を使います。</div>
-    </div>
-    <div class="pgroup">
-      <h3>書き方</h3>
-      <div class="small">ルビは、文字を選んで「ルビ」を押し、選んだ文字の横に出る欄に読みを入力して、Enterで付けます（Escでやめます）。付けたルビは、読みの部分を押すと、直したり外したりできます。</div>
-      <div class="small">ルビは「｜親文字《よみ》」、傍点は「《《傍点を付ける文字》》」の形で原稿に入ります。この形を直接入力しても、ルビや傍点になります。文字数と原稿用紙換算の枚数には、改行とこれらの記号・読み仮名は入りません。</div>
-    </div>
-    <div class="pgroup">
-      <h3>同期</h3>
-      <div class="small">「その他」の「ログイン…」でログインすると、ほかの端末と同期します。パスワード欄の右の「→」かEnterでログインします。はじめて使うときは、メールアドレスとパスワード（6文字以上）を入れて「新規登録」を押してください。ログイン中は、「その他」から「今すぐ同期」と「ログアウト」を選べます。</div>
-    </div>
-    <div class="pgroup">
-      <h3>バックアップと以前の版</h3>
-      <div class="small" id="bakNote">「原稿」の「バックアップを保存」で、人物とメモも含めて、すべての原稿を1つのファイル（.json）に保存します。「バックアップから読み込む…」で読み込むと、原稿が追加されます（同じ内容の原稿は追加しません）。</div>
-      <div class="small">以前の版は、この端末の中に、原稿を開いたとき・別の端末の変更を受け取る前・書いている途中（30分ごと）に自動で残します。残すのは直近の5件と、それより前は30日分を1日1件です。</div>
-      <div class="small">「以前の版…」で版を押すと、その版の書き出しの部分が出て、「今の原稿と比べる」「この版に戻す」を選べます。戻す前の状態も版として残るので、元に戻したくなったときは、その版を選び直してください。</div>
-    </div>
-    <div class="pgroup">
-      <h3>表紙・登場人物表・あらすじ</h3>
-      <div class="small">表紙は、題名をページ中央に縦書きで置きます。</div>
-      <div class="small">表紙・登場人物表・あらすじの順に本文の前に置き、それぞれ新しいページから始めます。エディターでは本文の前に表示され、そこで書き込めます。PDFではページ番号を付けず、文字数と原稿用紙換算の枚数にも数えません。登場人物表は、人物パネルの「人物一覧」と連動します。あらすじを外すと、その内容も消えます（「元に戻す」で戻せます）。</div>
-      <div class="small">これらの設定は、原稿ごとに記憶されます。</div>
-    </div>
-    <div class="pgroup">
-      <h3>人物</h3>
-      <div class="small">「人物一覧」の「＋追加」で、人物を1人ずつ加えます。人物を押すと直せます。入力した内容は、Enterか、ほかの場所を押したときに決まります。Escを押すと、直す前に戻ります。直している欄の下の「上へ」「下へ」で並べ替え、「削除」で消せます。Macでは、人物を右クリックしても選べます。</div>
-    </div>
-    <div class="pgroup">
-      <h3>外見</h3>
-      <div class="small">字詰めは、1行の字数と1ページの行数を決めます。文字の大きさは、1行の字数と画面の高さから決まります。1ページの行数を空欄にすると、画面の幅に入るだけの行数になります。</div>
-      <div class="small">文庫表示は、文庫本と同じ縦横比のページを、見開きで表示します。字詰めはどの端末でも同じです。文庫表示のあいだは、左パネルを隠します。</div>
-      <div class="small">外見の設定は、この端末に記憶されます。</div>
-    </div>
-    <div class="pgroup">
-      <h3>書体とバージョン</h3>
-      <div class="small aux">画面の書体：Noto Serif JP・Noto Sans JP（SIL Open Font License 1.1）</div>
-      <div class="small aux" id="verLine">Version 1.41</div>
-    </div>
+    <table class="htbl">
+      <tr><th>本文・見出し</th><td>帯の「本文」「見出し」か⌘1・⌘2。カーソルのある段落の種類が変わる。見出しは「目次」タブに並ぶ</td></tr>
+      <tr><th>ルビ・傍点</th><td>文字を選んで帯の「ルビ」「傍点」。ルビは、横に出る欄に読みを入れてEnter。原稿には「｜親文字《よみ》」「《《傍点を付ける文字》》」の形で入る。この形を直接入力してもよい。付けたルビは、読みを押すと直す・外すができる</td></tr>
+      <tr><th>改ページ</th><td>帯の「改ページ」。カーソルの位置から、次のページに送る</td></tr>
+      <tr><th>元に戻す</th><td>⌘Z（やり直しは⇧⌘Z）</td></tr>
+      <tr><th>ページの移動</th><td>帯の矢印。1ページずつ、または10ページずつ進む・戻る</td></tr>
+      <tr><th>目次</th><td>左パネルの「目次」タブ。見出しを押すとその位置に移る。つまみをドラッグすると、次の見出しまでの本文ごと並べ替える</td></tr>
+      <tr><th>人物</th><td>「人物」タブ。「人物一覧」は「＋追加」で1人ずつ加え、押して直す</td></tr>
+      <tr><th>メモ</th><td>「メモ」タブ。原稿ごとに1つ。テキストには書き出されない</td></tr>
+      <tr><th>校正</th><td>「校正」タブ。閉じていないカッコ・句読点の重複・半角の空白・字下げ漏れなどを指摘する</td></tr>
+      <tr><th>検索</th><td>左パネルの「検索」タブか⌘F。Enterで次、⇧Enterで前へ。置き換える語を入れて「置換」「すべて置換」。「ルビの一覧」では、付けたルビを一覧にする</td></tr>
+      <tr><th>文字数</th><td>右上に、原稿用紙換算（20字×20行）の枚数と文字数を出す。改行と、ルビ・傍点の記号と読みは数えない</td></tr>
+      <tr><th>表紙・登場人物表・<br>あらすじ</th><td>「その他」メニュー。この順に、本文の前にそれぞれ新しいページで置く。ページ番号は付けず、文字数にも数えない。登場人物表は「人物一覧」と連動する</td></tr>
+      <tr><th>外見</th><td>「外見」メニュー。字詰め・行間・書体・太さ・配色・ページ番号。この端末に記憶する。行数を空欄にすると、画面の幅に入るだけの行数になる</td></tr>
+      <tr><th>文庫表示</th><td>「外見」メニュー。文庫本と同じ縦横比のページに、決まった字詰めで見開きに表示する</td></tr>
+      <tr><th>以前の版</th><td>「原稿」メニューの「以前の版…」。この端末に自動で残した版と比べたり、戻したりできる（直近の5件と、30日分を1日1件）</td></tr>
+      <tr><th>バックアップ</th><td id="bakRow">「原稿」メニューの「バックアップを保存」「バックアップから読み込む…」。すべての原稿を1つのファイル（.json）にまとめる</td></tr>
+      <tr><th>集中モード</th><td>帯の右の四隅のアイコン。原稿だけを表示する。右上の「戻る」かEscで終える</td></tr>
+      <tr><th>読み込みと書き出し</th><td>「原稿」メニューの「テキストを読み込む…」「テキストで書き出す」「PDFで書き出す…」「本文をコピー」。PDFはA4横で、字詰めや余白はボックスで決める。テキストではルビを「親文字（よみ）」の形にする</td></tr>
+    </table>
+    <div class="hfoot" id="saveNote">原稿はこの端末の中に保存します。「その他」の「ログイン…」でログインすると、ほかの端末と同期します。</div>
+    <div class="hfoot">画面の書体：Noto Serif JP・Noto Sans JP（SIL Open Font License 1.1）</div>
+    <div class="hver" id="verLine">Bunpitu Version 1.42</div>
   </div>
 </div>
 <!-- メニューの項目が操作する部品（画面には出さない） -->
