@@ -996,7 +996,7 @@ html.ipad #outline .clist .crow{min-height:32px;padding:5px 4px}
     </div>
     <div class="pgroup">
       <h3>人物</h3>
-      <div class="small">「人物一覧」の「＋追加」で、人物を1人ずつ加えます（Enterで追加、Escでやめます）。人物を押すと直せます。直している欄の下の「上へ」「下へ」で並べ替え、「削除」で消せます。Macでは、人物を右クリックしても選べます。</div>
+      <div class="small">「人物一覧」の「＋追加」で、人物を1人ずつ加えます。人物を押すと直せます。入力した内容は、Enterか、ほかの場所を押したときに決まります。Escを押すと、直す前に戻ります。直している欄の下の「上へ」「下へ」で並べ替え、「削除」で消せます。Macでは、人物を右クリックしても選べます。</div>
     </div>
     <div class="pgroup">
       <h3>外見</h3>
@@ -1007,7 +1007,7 @@ html.ipad #outline .clist .crow{min-height:32px;padding:5px 4px}
     <div class="pgroup">
       <h3>書体とバージョン</h3>
       <div class="small aux">画面の書体：Noto Serif JP・Noto Sans JP（SIL Open Font License 1.1）</div>
-      <div class="small aux" id="verLine">Version 1.40</div>
+      <div class="small aux" id="verLine">Version 1.41</div>
     </div>
   </div>
 </div>
@@ -2125,7 +2125,7 @@ document.querySelectorAll('.nbox textarea').forEach(el=>el.addEventListener('inp
    見出しの行の右に「＋追加」、その下に人物を1行ずつ枠なしで並べる。データはこれまでどおり1行1人の文字（notes.cast）で、
    登場人物表のページを付けているときは、そのページと連動する（隠した欄 #nt-cast に書き込み、今までの仕組みで保存・反映する）。
    行を押すと、その場で直せる（Enterで決定・Escでやめる。下の「上へ」「下へ」「削除」でも動かせる）。Macでは右クリックのメニューからも */
-let castShown=null, castEdit=-1, castAdding=false;
+let castShown=null, castEdit=-1, castAdding=false, castSkipClick=false, castRendering=false;
 function castLines(){ return ($('nt-cast').value||'').replace(/\r\n?/g,'\n').split('\n'); }
 function castLocked(){ return $('nt-cast').readOnly; }
 function setCast(lines){
@@ -2149,7 +2149,7 @@ function renderCast(force){
   }).join('');
   if(castAdding) h+=castForm('',false);
   if(!n&&!castAdding) h='<p class="small cempty">「＋追加」で、登場する人物を1人ずつ加えます。</p>';
-  $('castList').innerHTML=h;
+  castRendering=true; try{ $('castList').innerHTML=h; } finally{ castRendering=false; }   /* 書き直しで欄が消えたときの「離れた」は数えない */
   const f=$('castList').querySelector('.bform input');
   if(f){ f.focus({preventScroll:true}); const q=f.value.length; f.setSelectionRange(q,q); f.scrollIntoView({block:'nearest'}); }
 }
@@ -2166,36 +2166,56 @@ function castMove(i,d){
 function castDel(i){ const L=castLines(), t=L[i]; L.splice(i,1); castEdit=-1; setCast(L); toast(`「${t.trim()}」を人物一覧から削除しました`); }
 $('castAdd').addEventListener('click',()=>{ if(castLocked()) return; castEdit=-1; castAdding=true; renderCast(true); });
 $('castList').addEventListener('click',e=>{
+  if(castSkipClick){ castSkipClick=false; return; }
   if(castLocked()) return;
   const op=e.target.closest('[data-op]');
   if(op){
     const i=castEdit; if(i<0) return;
     if(op.dataset.op==='del') castDel(i);
-    else { castEdit=castMove(i,op.dataset.op==='up'?-1:1); renderCast(true); }
+    else {
+      const f=$('castList').querySelector('.bform input'), v=f?f.value.trim():'';
+      if(v&&v!==castLines()[i]){ const L=castLines(); L[i]=v; setCast(L); }   /* 直しかけの内容を決めてから動かす */
+      castEdit=castMove(i,op.dataset.op==='up'?-1:1); renderCast(true);
+    }
     return;
   }
   const b=e.target.closest('.crow'); if(!b) return;
   castAdding=false; castEdit=+b.dataset.i; renderCast(true);
 });
 $('castList').addEventListener('mousedown',e=>{ if(e.target.closest('[data-op]')) e.preventDefault(); });   /* 入力欄から離れずに押せるように */
+/* 入力・修正の欄の内容を決める（Enter・ほかの場所を押したとき。1.41）。Escのときだけ、直す前に戻す
+   ・追加：空でなければ最後に加える　・修正：空でなければ置き換える（Enterで空にしたときだけ、その人物を消す） */
+function castCommit(byEnter){
+  const f=$('castList').querySelector('.bform input'); if(!f||(castEdit<0&&!castAdding)) return;
+  const v=f.value.replace(/^\s+|\s+$/g,''), L=castLines();
+  if(castEdit>=0){
+    const i=castEdit; castEdit=-1;
+    if(v){ if(v!==L[i]){ L[i]=v; setCast(L); } else renderCast(true); }
+    else if(byEnter) castDel(i);
+    else renderCast(true);
+  } else {
+    castAdding=false;
+    if(v) setCast([...L,v]); else renderCast(true);
+  }
+}
 $('castList').addEventListener('keydown',e=>{
   const f=e.target.closest('.bform input'); if(!f||e.isComposing||e.keyCode===229) return;
   if(e.key==='Escape'){ e.preventDefault(); e.stopPropagation(); castEdit=-1; castAdding=false; renderCast(true); return; }
-  if(e.key!=='Enter') return;
-  e.preventDefault();
-  const v=f.value.replace(/\s+$/,'').replace(/^\s+/,'');
-  const L=castLines();
-  if(castEdit>=0){
-    if(v){ L[castEdit]=v; castEdit=-1; setCast(L); } else castDel(castEdit);
-  } else if(v){ castAdding=false; setCast([...L,v]); }   /* 加えたら欄を閉じる（次の人物は、また「＋追加」から）1.40 */
-  else { castAdding=false; renderCast(true); }
+  if(e.key==='Enter'){ e.preventDefault(); castCommit(true); }
 });
+/* ほかの場所を押したとき：入力欄から離れたとき、または欄の外を押したとき（iPadでは、押しても欄から離れないことがあるため） */
 $('castList').addEventListener('focusout',e=>{
-  const f=e.target.closest('.bform input'); if(!f) return;
-  setTimeout(()=>{ if($('castList').contains(document.activeElement)) return;
-    if(castAdding&&!f.value.trim()){ castAdding=false; renderCast(true); }
-    else if(castEdit>=0&&f.value===castLines()[castEdit]){ castEdit=-1; renderCast(true); } },150);
+  if(castRendering||!e.target.closest('.bform input')) return;
+  if(e.relatedTarget&&e.relatedTarget.closest&&e.relatedTarget.closest('.bform')) return;
+  castCommit(false);
 });
+document.addEventListener('pointerdown',e=>{
+  castSkipClick=false;
+  const fm=$('castList').querySelector('.bform'); if(!fm||fm.contains(e.target)) return;
+  const row=e.target.closest&&e.target.closest('#castList .crow');
+  castCommit(false);
+  if(row&&!castLocked()){ e.preventDefault(); castAdding=false; castEdit=+row.dataset.i; renderCast(true); castSkipClick=true; }   /* 並びが変わるので、この押し方で続けて届く「押した」は無視する */   /* 別の人物を押したときは、決めたあと、その人物を直す欄を開く */
+},true);
 $('castList').addEventListener('contextmenu',e=>{
   const b=e.target.closest('.crow'); if(!b||castLocked()) return;
   e.preventDefault(); const i=+b.dataset.i;
