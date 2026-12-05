@@ -818,7 +818,6 @@ html.ipad #outline .clist .crow{min-height:32px;padding:5px 4px}
 #helpPanel .htbl td{color:var(--ink)}
 #helpPanel .hfoot{font-size:12px;line-height:1.7;color:var(--muted);margin-top:14px}
 #helpPanel .hfoot+.hfoot{margin-top:2px}
-#helpPanel .hver{font-size:12px;color:var(--muted);margin-top:14px}
 
 /* 人物設定（Version 1.44）：Writer の「この原稿のメモ」と同じカード */
 .plist{display:flex;flex-direction:column;gap:6px}
@@ -845,6 +844,9 @@ html.ipad #outline .clist .crow{min-height:32px;padding:5px 4px}
 
 /* 人物一覧の行の高さ（Version 1.47）：MacもiPadも22px（文字13px・行の高さ20px＋上下1px） */
 #outline .clist .crow,html.ipad #outline .clist .crow{min-height:22px;padding:1px 4px;line-height:20px}
+
+/* 「その他」メニューの最後の版の表示（Version 1.48） */
+.mm .mver{padding:4px 14px 6px 32px;color:var(--muted);font-size:12px;line-height:18px;white-space:nowrap;cursor:default}
 </style>
 </head>
 <body>
@@ -1021,13 +1023,13 @@ html.ipad #outline .clist .crow{min-height:32px;padding:5px 4px}
       <tr><th>バックアップ</th><td id="bakRow">「原稿」メニューの「バックアップを保存」「バックアップから読み込む…」。すべての原稿を1つのファイル（.json）にまとめる</td></tr>
       <tr><th>集中モード</th><td>帯の右の四隅のアイコン。原稿だけを表示する。右上の「戻る」かEscで終える</td></tr>
       <tr><th>読み込みと書き出し</th><td>「原稿」メニューの「テキストを読み込む…」「テキストで書き出す」「PDFで書き出す…」「本文をコピー」。PDFはA4横で、字詰めや余白はボックスで決める。テキストではルビを「親文字（よみ）」の形にする</td></tr>
+      <tr><th>保存</th><td id="saveRow">原稿はこの端末の中に保存。ログインすると、ほかの端末と同期する</td></tr>
     </table>
-    <div class="hfoot" id="saveNote">原稿はこの端末の中に保存します。「その他」の「ログイン…」でログインすると、ほかの端末と同期します。</div>
-    <div class="hver" id="verLine">Bunpitu Version 1.47</div>
   </div>
 </div>
 <!-- メニューの項目が操作する部品（画面には出さない） -->
 <div id="stash" hidden>
+  <span id="verLine">Bunpitu Version 1.48</span>
   <button id="pNew" type="button">新しい原稿</button>
   <button id="pImport" type="button">テキストを読み込む</button>
   <button id="pBackup" type="button">バックアップを保存</button>
@@ -3996,7 +3998,8 @@ const MENUS={
     {chk:'pSyn',label:'あらすじ'},
     '-',
     ...(IS_WEB?syncRows():[]),
-    {open:()=>{ ta.blur(); renderList(); $('helpPanel').hidden=false; },label:'ヘルプ…'}
+    {open:()=>{ ta.blur(); renderList(); $('helpPanel').hidden=false; },label:'ヘルプ…'},
+    '-',{ver:1}   /* 版の表示（1.48：ヘルプの最下部から移した） */
   ]
 };
 let menuFor=null, menuItems=[], menuWasEditing=false;
@@ -4014,6 +4017,7 @@ function drawMenu(){
   m.innerHTML=menuItems.map((it,i)=>{
     if(it==='-') return '<div class="msep" role="separator"></div>';
     if(it.cap) return `<div class="mcap">${esc(it.cap)}</div>`;
+    if(it.ver) return `<div class="mver">${esc($('verLine').textContent)}</div>`;
     if(it.sub) return `<button type="button" class="mrow msub" role="menuitem" aria-haspopup="menu" aria-expanded="false" data-i="${i}">`+
       `<span class="mck"></span><span class="mlb">${esc(it.label)}</span><svg class="marr" viewBox="0 0 8 10" width="7" height="9" aria-hidden="true"><path d="M1 .5 7 5 1 9.5z" fill="currentColor"/></svg></button>`;
     if(it.group){
