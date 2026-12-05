@@ -847,6 +847,20 @@ html.ipad #outline .clist .crow{min-height:32px;padding:5px 4px}
 
 /* 「その他」メニューの最後の版の表示（Version 1.48） */
 .mm .mver{padding:4px 14px 6px 32px;color:var(--muted);font-size:12px;line-height:18px;white-space:nowrap;cursor:default}
+
+/* ===== 右クリックのメニュー（Version 1.49：Writer 1.29・Hongaki と共通）=====
+   本文の右クリック（#ctxMenu）と、人物一覧・人物設定の右クリック（#popMenu.ctx）。
+   幅は140pxに固定し、見た目は上部のメニュー（.mm）と同じ形にする */
+#ctxMenu,#popMenu.ctx,html.ipad #popMenu.ctx{width:140px;min-width:0;max-width:none;box-sizing:border-box}   /* 枠線を含めて140px（Writer と同じ） */
+#ctxMenu{padding:6px 0;border:1px solid var(--edge);border-radius:8px;box-shadow:0 6px 24px rgba(0,0,0,.16),0 1px 3px rgba(0,0,0,.08);font-family:var(--f-ui);font-size:14px}
+#ctxMenu button{height:32px;min-height:32px;padding:0 14px 0 32px;border-radius:0;font-size:14px;gap:0;white-space:nowrap;width:100%;box-sizing:border-box}
+html.ipad #ctxMenu button{height:40px;min-height:40px}
+#ctxMenu button:hover:not(:disabled),#ctxMenu button:focus-visible{background:var(--pill);color:inherit;outline:0}
+#ctxMenu button:disabled{color:var(--muted);opacity:.6;cursor:default}
+#ctxMenu button[aria-checked="true"]::before{content:"✓";position:absolute;left:8px;width:24px;text-align:center;font-size:13px}
+#ctxMenu hr{border:0;border-top:1px solid var(--edge);margin:6px 0}
+/* 削除の行は強調色（1.49：Writer と同じ）。カーソルを重ねても文字は強調色のまま */
+#popMenu .mrow.danger,#popMenu .mrow.danger:hover{color:var(--accent)}
 </style>
 </head>
 <body>
@@ -989,6 +1003,18 @@ html.ipad #outline .clist .crow{min-height:32px;padding:5px 4px}
     </div>
   </div>
 </div>
+<div class="scrim" id="cfmPanel" hidden>
+  <div class="panel ps" role="dialog" aria-labelledby="cfmTitle">
+    <div class="phead"><h2 id="cfmTitle"></h2><button id="cfmClose" type="button" class="xclose" aria-label="閉じる" title="閉じる"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M3.5 3.5l9 9M12.5 3.5l-9 9" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" fill="none"/></svg></button></div>
+    <div class="pgroup">
+      <div class="delq" id="cfmMsg"></div>
+      <div class="dact">
+        <button id="cfmNo" type="button">やめる</button>
+        <button id="cfmYes" type="button" class="pri">削除する</button>
+      </div>
+    </div>
+  </div>
+</div>
 <div class="scrim" id="delPanel" hidden>
   <div class="panel ps" role="dialog" aria-labelledby="delTitle">
     <div class="phead"><h2 id="delTitle">この原稿を削除</h2><button id="dlClose" type="button" class="xclose" aria-label="閉じる" title="閉じる"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M3.5 3.5l9 9M12.5 3.5l-9 9" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" fill="none"/></svg></button></div>
@@ -1029,7 +1055,7 @@ html.ipad #outline .clist .crow{min-height:32px;padding:5px 4px}
 </div>
 <!-- メニューの項目が操作する部品（画面には出さない） -->
 <div id="stash" hidden>
-  <span id="verLine">Bunpitu Version 1.48</span>
+  <span id="verLine">Bunpitu Version 1.49</span>
   <button id="pNew" type="button">新しい原稿</button>
   <button id="pImport" type="button">テキストを読み込む</button>
   <button id="pBackup" type="button">バックアップを保存</button>
@@ -2236,7 +2262,7 @@ document.addEventListener('pointerdown',e=>{
 $('castList').addEventListener('contextmenu',e=>{
   const b=e.target.closest('.crow'); if(!b||castLocked()) return;
   e.preventDefault(); const i=+b.dataset.i;
-  popMenu(b,[{label:'直す',act:()=>{ castAdding=false; castEdit=i; renderCast(true); }},{label:'上へ',act:()=>castMove(i,-1)},{label:'下へ',act:()=>castMove(i,1)},{label:'削除',act:()=>castDel(i)}],'left');
+  popMenu(b,[{label:'直す',act:()=>{ castAdding=false; castEdit=i; renderCast(true); }},{label:'上へ',act:()=>castMove(i,-1)},{label:'下へ',act:()=>castMove(i,1)},'-',{label:'削除…',danger:true,act:()=>confirmBox('人物を削除',`「${castLines()[i].trim()}」を人物一覧から削除しますか？`,()=>castDel(i))}],'left',{ctx:true});
 });
 
 /* ---------- 人物設定（Version 1.44：Writer の「この原稿のメモ」と同じカード） ----------
@@ -2324,7 +2350,8 @@ document.addEventListener('pointerdown',e=>{
 $('psetList').addEventListener('contextmenu',e=>{
   const b=e.target.closest('.pcard'); if(!b||castLocked()) return;
   e.preventDefault(); const i=+b.dataset.i;
-  popMenu(b,[{label:'直す',act:()=>{ psetAdding=false; psetEdit=i; renderPset(true); }},{label:'上へ',act:()=>psetMove(i,-1)},{label:'下へ',act:()=>psetMove(i,1)},{label:'削除',act:()=>{ setPset(psetList().filter((_,k)=>k!==i)); toast('人物設定を1件削除しました'); }}],'left');
+  popMenu(b,[{label:'直す',act:()=>{ psetAdding=false; psetEdit=i; renderPset(true); }},{label:'上へ',act:()=>psetMove(i,-1)},{label:'下へ',act:()=>psetMove(i,1)},'-',{label:'削除…',danger:true,act:()=>{ const t=psetList()[i].replace(/\s+/g,' ').trim(), s=t.length>16?t.slice(0,16)+'…':t;
+    confirmBox('人物設定を削除',`「${s}」を削除しますか？`,()=>{ setPset(psetList().filter((_,k)=>k!==i)); toast('人物設定を1件削除しました'); }); }}],'left',{ctx:true});
 });
 
 function scrollToCaret(){
@@ -4172,17 +4199,20 @@ function closePop(back){
   if(!popFor) return;
   const b=popFor; popFor=null; popItems=[];
   b.setAttribute('aria-expanded','false');
-  $('popMenu').hidden=true; $('popMenu').innerHTML='';
+  $('popMenu').hidden=true; $('popMenu').innerHTML=''; $('popMenu').classList.remove('ctx');
   if(back) b.focus({preventScroll:true});
 }
-function popMenu(btn,items,align){
+function popMenu(btn,items,align,opt){
+  opt=opt||{};
   if(popFor===btn){ closePop(); return; }
   closePop();
   const byKey=btn.matches(':focus-visible');
   popFor=btn; popItems=items; btn.setAttribute('aria-expanded','true');
   const m=$('popMenu');
-  const radio=items.some(it=>'on' in it);   /* 選ぶメニューだけ、左に✓の欄を置く（1.38） */
-  m.innerHTML=items.map((it,i)=>`<button type="button" class="mrow" role="${radio?'menuitemradio':'menuitem'}"${radio?` aria-checked="${!!it.on}"`:''} data-i="${i}">${radio?`<span class="mck">${it.on?'✓':''}</span>`:''}<span class="mlb">${esc(it.label)}</span></button>`).join('');
+  const radio=items.some(it=>it&&typeof it==='object'&&'on' in it);   /* 選ぶメニューだけ、左に✓の欄を置く（1.38） */
+  const ck=radio||opt.ctx;   /* 右クリックのメニューは、いつも左に✓の欄（1.49：Writer 1.29 と同じ） */
+  m.classList.toggle('ctx',!!opt.ctx);
+  m.innerHTML=items.map((it,i)=>it==='-'?'<div class="msep" role="separator"></div>':`<button type="button" class="mrow${it.danger?' danger':''}" role="${radio?'menuitemradio':'menuitem'}"${radio?` aria-checked="${!!it.on}"`:''} data-i="${i}">${ck?`<span class="mck">${it.on?'✓':''}</span>`:''}<span class="mlb">${esc(it.label)}</span></button>`).join('');
   m.style.left='0px'; m.style.top='0px'; m.hidden=false;
   const r=btn.getBoundingClientRect(), w=m.offsetWidth, h=m.offsetHeight;
   let x=align==='right'?r.right-w+4:r.left-4; x=Math.max(8,Math.min(x,innerWidth-w-8));
@@ -4190,6 +4220,14 @@ function popMenu(btn,items,align){
   m.style.left=Math.round(x)+'px'; m.style.top=Math.round(y)+'px';
   if(byKey){ const f=m.querySelector('[aria-checked="true"]')||m.querySelector('button'); if(f) f.focus({preventScroll:true}); }
 }
+/* 削除などの確認のボックス（1.49）：題・問いかけ・［やめる］［削除する］ */
+let cfmOk=null;
+function confirmBox(title,msg,ok){ cfmOk=ok; $('cfmTitle').textContent=title; $('cfmMsg').textContent=msg; $('cfmPanel').hidden=false; ta.blur(); }
+function closeCfm(){ $('cfmPanel').hidden=true; cfmOk=null; }
+$('cfmYes').addEventListener('click',()=>{ const f=cfmOk; closeCfm(); if(f) f(); });
+$('cfmNo').addEventListener('click',closeCfm);
+$('cfmClose').addEventListener('click',closeCfm);
+$('cfmPanel').addEventListener('click',e=>{ if(e.target===$('cfmPanel')) closeCfm(); });
 $('popMenu').addEventListener('mousedown',e=>{ if(e.target.closest('button')) e.preventDefault(); });
 $('popMenu').addEventListener('click',e=>{
   const b=e.target.closest('button[data-i]'); if(!b) return;
