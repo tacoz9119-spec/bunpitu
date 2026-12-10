@@ -837,7 +837,6 @@ html.ipad #outline .clist .crow{min-height:32px;padding:5px 4px}
 #psetBox{margin-top:-6px}                 /* タブの中の間隔10pxと合わせて4px */
 #tabFind #fList:empty{display:none}
 #tabFind .fhint{margin-bottom:0}
-#tabFind .rtools{margin-top:2px;padding-top:4px}   /* タブの中の間隔6pxと合わせて8px */
 
 /* 「＋追加」の入力欄と一覧のあいだは6px（1.46）。人物一覧は入力欄が一覧の最後に出るので、その上に6px */
 #castList .crow+.bform{margin-top:6px}
@@ -924,13 +923,19 @@ html.ipad #olList .grip{opacity:.7}
 #fList button:hover,#fList li.cur button{background:var(--pill)}
 #fList .m{font-size:11px}
 #fList .s{font-size:12px;line-height:1.5}
-#tabFind .rtools{border-top:0;padding-top:0;margin-top:4px}
-#tabFind .rtools::before{content:"";display:block;height:1px;background:var(--edge);margin:0 0 8px}
-#rToggle,#rToggle[aria-pressed="true"]{border:0!important;background:transparent!important;color:var(--accent)!important;text-decoration:none;padding:0 2px;font-size:14px!important;min-height:32px;font-weight:400}
 #tabFind .fmeta #fCount,#tabFind .fmeta button{flex:0 0 auto;white-space:nowrap;min-width:0;width:auto}
 /* 1.52：ルビの一覧の説明はヘルプへ。ルビがないことは「ルビの一覧を表示」の下に1か所だけ出す（一覧の中の同じ知らせは出さない） */
 #rNone{margin:0;padding:0 2px}
 #rEmpty{display:none!important}
+
+/* ===== Version 1.53：「検索の結果」と「ルビの一覧」を別々に開く・隠す（Hongaki 1.90 と同じ形） ===== */
+#fSec{padding-bottom:8px;border-bottom:1px solid var(--edge)}   /* 水平線：人物一覧と人物設定のあいだと同じ（上8px・下4px） */
+#rSec{margin-top:-6px;display:flex;flex-direction:column}
+#fList:empty{display:none}   /* 検索の結果が空のときは、見出しの下にすき間を取らない */
+#rSec #rMode{align-self:flex-start;margin:0 0 4px}
+#rSec #rNone{margin:0;padding:0 2px 4px}
+/* 本文の印：ルビの一覧を開いている間は、ルビの文字の右に朱の線 */
+#sheets.rubyhl .ruby{box-shadow:inset -2px 0 0 var(--accent)}
 </style>
 </head>
 <body>
@@ -1017,21 +1022,21 @@ html.ipad #olList .grip{opacity:.7}
       <label class="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h11l-3-3"/><path d="M20 17H9l3 3"/></svg><input id="fR" type="text" placeholder="置き換える語" autocomplete="off" spellcheck="false" aria-label="置き換える語"></label>
       <div class="fmeta"><span id="fCount"></span><span class="fb"><button id="fRep" type="button">置き換え</button><button id="fAll" type="button">すべて置き換え</button></span></div>
     </div>
-    <ol id="fList"></ol>
-    <div class="fbox rtools">
-      <div class="frow rrow">
-        <button id="rToggle" type="button" aria-pressed="false">ルビの一覧を表示</button>
-        <span class="pbtns rmode" id="rMode" role="group" aria-label="並べ方" hidden>
-          <button type="button" data-rm="order" aria-pressed="true">原稿の順</button>
-          <button type="button" data-rm="base" aria-pressed="false">親文字ごと</button>
-        </span>
-      </div>
-      <p class="small" id="rNone" hidden>ルビを付けた箇所はありません</p>
+    <div class="csec" id="fSec">
+      <div class="chead"><b>検索の結果</b><button type="button" class="add" id="fTog" aria-expanded="true">隠す</button></div>
+      <ol id="fList"></ol>
     </div>
-    <div id="rBox" hidden>
-      <div class="tabhead"><span id="rCount"></span></div>
-      <ol id="rList"></ol>
-      <p class="small" id="rEmpty" hidden>ルビを付けた箇所はありません。</p>
+    <div class="csec" id="rSec">
+      <div class="chead"><b>ルビの一覧<small id="rCount"></small></b><button type="button" class="add" id="rTog" aria-expanded="false">表示</button></div>
+      <p class="small" id="rNone" hidden>ルビを付けた箇所はありません</p>
+      <span class="pbtns rmode" id="rMode" role="group" aria-label="並べ方" hidden>
+        <button type="button" data-rm="order" aria-pressed="true">原稿の順</button>
+        <button type="button" data-rm="base" aria-pressed="false">親文字ごと</button>
+      </span>
+      <div id="rBox" hidden>
+        <ol id="rList"></ol>
+        <p class="small" id="rEmpty" hidden>ルビを付けた箇所はありません。</p>
+      </div>
     </div>
   </section>
 </aside>
@@ -1111,7 +1116,7 @@ html.ipad #olList .grip{opacity:.7}
       <tr><th>メモ</th><td>「メモ」タブ。原稿ごとに、「＋追加」で1件ずつ書き留める。新しいメモは一番上に加わる。押して直し、Enterかほかの場所を押すと決まる（Shift＋Enterで改行、Escで直す前に戻る）。テキストには書き出されない</td></tr>
       <tr><th>校正</th><td>「校正」タブ。句読点やカギ括弧の重複、閉じていないカッコ、日本語のあいだの半角の空白、ルビ・傍点の記号の誤り、段落の頭の字下げ漏れを、原稿の順に並べる。本文では、その字の右に波線を引く</td></tr>
       <tr><th>検索</th><td>左パネルの「検索」タブか⌘F。Enterで次へ、⇧Enterで前へ。一覧の行を押すと、その位置に移る。Escで原稿に戻る。置き換える語を入れて「置き換え」「すべて置き換え」</td></tr>
-      <tr><th>ルビの一覧</th><td>「検索」タブの「ルビの一覧を表示」。ルビを付けた箇所を、原稿の順に並べる。「親文字ごと」では、同じ親文字のルビをまとめ、読みが違うものを知らせる</td></tr>
+      <tr><th>ルビの一覧</th><td>「検索」タブの「ルビの一覧」の「表示」。ルビを付けた箇所を一覧にし、本文ではルビの右に線を引く。「親文字ごと」では同じ親文字のルビをまとめ、読みが違うものを知らせる。「検索の結果」と別に開く・隠すができる</td></tr>
       <tr><th>文字数</th><td>右上に、原稿用紙換算（20字×20行）の枚数と文字数を出す。改行と、ルビ・傍点の記号と読みは数えない</td></tr>
       <tr><th>表紙・登場人物表・<br>あらすじ</th><td>「その他」メニュー。この順に、本文の前にそれぞれ新しいページで置く。ページ番号は付けず、文字数にも数えない。登場人物表は「人物一覧」と連動する</td></tr>
       <tr><th>外見</th><td>「外見」メニュー。字詰め・行間・書体・太さ・配色・ページ番号。この端末に記憶する。行数を空欄にすると、画面の幅に入るだけの行数になる</td></tr>
@@ -1126,7 +1131,7 @@ html.ipad #olList .grip{opacity:.7}
 </div>
 <!-- メニューの項目が操作する部品（画面には出さない） -->
 <div id="stash" hidden>
-  <span id="verLine">Bunpitu Version 1.52</span>
+  <span id="verLine">Bunpitu Version 1.53</span>
   <button id="fPrev" type="button">前へ</button>
   <button id="fNext" type="button">次へ</button>
   <button id="pNew" type="button">新しい原稿</button>
@@ -2169,7 +2174,7 @@ function updatePanels(){
   if(pplFor!==curId){ pplFor=curId; migratePeople(); }
   if(notesFor!==curId){ notesFor=curId; document.querySelectorAll('.nbox textarea').forEach(el=>{ el.value=notes[el.dataset.key]||''; }); }
   syncCastBox(); renderCast(); renderPset(); renderMemo();
-  if(tab==='find'){ renderFindList(); if(rubyMode) renderRubyList(); $('rNone').hidden=doc.includes('《')&&rubyRuns(doc).length>0; }   /* 1.52：ルビがひとつもないときは、その旨を出す */
+  if(tab==='find'){ renderFindList(); if(rubyMode) renderRubyList(); rubyNone(); }
   if(tab==='lint') renderLintList();
 }
 $('olList').addEventListener('click',e=>{
@@ -2514,6 +2519,14 @@ $('memoList').addEventListener('contextmenu',e=>{
     confirmBox('メモを削除',`「${s}」を削除しますか？`,()=>memoDel(i)); }}],'left',{ctx:true});
 });
 
+/* 1.53：ルビの件数は、一覧を隠していても見出しの横に出す。一覧を開いていてルビがひとつもないときは、その旨を出す */
+function rubyNone(){
+  const n=doc.includes('《')?rubyRuns(doc).length:0;
+  $('rCount').textContent=n?n+'か所':'';
+  $('rNone').hidden=!(rubyMode&&n===0);
+  $('rMode').hidden=!(rubyMode&&n>0);
+}
+
 function scrollToCaret(){
   const top=topEdge()+8;
   const vv=window.visualViewport;
@@ -2550,12 +2563,12 @@ function curHit(){
   return hits.indexOf(r[0]);
 }
 function drawHits(){
-  if(tab==='find'&&rubyMode&&L&&G){ hitsLayer.innerHTML=spanBoxes(rubyRuns(doc).slice(0,2000).map(g=>[g.bs,g.be])); return; }
-  if(tab!=='find'||!hits.length||!L||!G){ hitsLayer.innerHTML=''; return; }
+  sheets.classList.toggle('rubyhl',tab==='find'&&rubyMode);   /* ルビの一覧を開いている間：ルビの右に朱の線 */
+  if(tab!=='find'||!findOpen||!hits.length||!L||!G){ hitsLayer.innerHTML=''; return; }
   hitsLayer.innerHTML=spanBoxes(hits.slice(0,2000).map(h=>[h,h+fqLen]));
 }
 /* ルビの一覧：原稿の順／親文字ごと */
-let rubyMode=false, rubyOrder='order', rSig='';
+let rubyMode=false, findOpen=true, rubyOrder='order', rSig='';
 function renderRubyList(){
   const gs=rubyRuns(doc);
   const sig=rubyOrder+'|'+gs.map(g=>g.s+':'+g.e).join(',')+'|'+doc.length;
@@ -2580,12 +2593,18 @@ function renderRubyList(){
 }
 function setRubyMode(on){
   rubyMode=on; rSig='';
-  $('rToggle').setAttribute('aria-pressed',String(on)); $('rMode').hidden=!on;
-  $('rBox').hidden=!on; $('fList').hidden=on;
+  $('rTog').textContent=on?'隠す':'表示'; $('rTog').setAttribute('aria-expanded',String(on));
+  $('rBox').hidden=!on;
   if(on) renderRubyList();
+  rubyNone();
   drawHits();
 }
-$('rToggle').addEventListener('click',()=>setRubyMode(!rubyMode));
+$('rTog').addEventListener('click',()=>setRubyMode(!rubyMode));
+function setFindOpen(on){
+  findOpen=on; $('fTog').textContent=on?'隠す':'表示'; $('fTog').setAttribute('aria-expanded',String(on));
+  $('fList').hidden=!on; drawHits();
+}
+$('fTog').addEventListener('click',()=>setFindOpen(!findOpen));
 $('rMode').addEventListener('click',e=>{
   const b=e.target.closest('button[data-rm]'); if(!b) return;
   rubyOrder=b.dataset.rm; rSig='';
@@ -4430,9 +4449,6 @@ window.addEventListener('keydown',e=>{
   if(s.id==='docsPanel'||s.id==='manPanel') closeDP(); else s.hidden=true;
   if(open.length===1) ta.focus({preventScroll:true});
 },true);
-
-/* 1.50：「ルビの一覧」は文字のボタンになったので、開いているかどうかを文言で示す */
-{ const f=setRubyMode; setRubyMode=on=>{ f(on); $('rToggle').textContent=on?'ルビの一覧を閉じる':'ルビの一覧を表示'; }; }
 
 /* ---------- 起動 ---------- */
 async function boot(){
