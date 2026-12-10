@@ -928,6 +928,9 @@ html.ipad #olList .grip{opacity:.7}
 #tabFind .rtools::before{content:"";display:block;height:1px;background:var(--edge);margin:0 0 8px}
 #rToggle,#rToggle[aria-pressed="true"]{border:0!important;background:transparent!important;color:var(--accent)!important;text-decoration:none;padding:0 2px;font-size:14px!important;min-height:32px;font-weight:400}
 #tabFind .fmeta #fCount,#tabFind .fmeta button{flex:0 0 auto;white-space:nowrap;min-width:0;width:auto}
+/* 1.52：ルビの一覧の説明はヘルプへ。ルビがないことは「ルビの一覧を表示」の下に1か所だけ出す（一覧の中の同じ知らせは出さない） */
+#rNone{margin:0;padding:0 2px}
+#rEmpty{display:none!important}
 </style>
 </head>
 <body>
@@ -1023,7 +1026,7 @@ html.ipad #olList .grip{opacity:.7}
           <button type="button" data-rm="base" aria-pressed="false">親文字ごと</button>
         </span>
       </div>
-      <p class="small" id="rHelp">ルビを付けた箇所を一覧にします。「親文字ごと」では同じ親文字のルビをまとめ、読みが違うものを知らせます。</p>
+      <p class="small" id="rNone" hidden>ルビを付けた箇所はありません</p>
     </div>
     <div id="rBox" hidden>
       <div class="tabhead"><span id="rCount"></span></div>
@@ -1107,7 +1110,8 @@ html.ipad #olList .grip{opacity:.7}
       <tr><th>人物</th><td>「人物」タブ。「人物一覧」と「人物設定」は、「＋追加」で1件ずつ加え、押して直す。Enterかほかの場所を押すと決まり、Escで直す前に戻る</td></tr>
       <tr><th>メモ</th><td>「メモ」タブ。原稿ごとに、「＋追加」で1件ずつ書き留める。新しいメモは一番上に加わる。押して直し、Enterかほかの場所を押すと決まる（Shift＋Enterで改行、Escで直す前に戻る）。テキストには書き出されない</td></tr>
       <tr><th>校正</th><td>「校正」タブ。句読点やカギ括弧の重複、閉じていないカッコ、日本語のあいだの半角の空白、ルビ・傍点の記号の誤り、段落の頭の字下げ漏れを、原稿の順に並べる。本文では、その字の右に波線を引く</td></tr>
-      <tr><th>検索</th><td>左パネルの「検索」タブか⌘F。Enterで次へ、⇧Enterで前へ。一覧の行を押すと、その位置に移る。Escで原稿に戻る。置き換える語を入れて「置き換え」「すべて置き換え」。「ルビの一覧を表示」では、付けたルビを一覧にする</td></tr>
+      <tr><th>検索</th><td>左パネルの「検索」タブか⌘F。Enterで次へ、⇧Enterで前へ。一覧の行を押すと、その位置に移る。Escで原稿に戻る。置き換える語を入れて「置き換え」「すべて置き換え」</td></tr>
+      <tr><th>ルビの一覧</th><td>「検索」タブの「ルビの一覧を表示」。ルビを付けた箇所を、原稿の順に並べる。「親文字ごと」では、同じ親文字のルビをまとめ、読みが違うものを知らせる</td></tr>
       <tr><th>文字数</th><td>右上に、原稿用紙換算（20字×20行）の枚数と文字数を出す。改行と、ルビ・傍点の記号と読みは数えない</td></tr>
       <tr><th>表紙・登場人物表・<br>あらすじ</th><td>「その他」メニュー。この順に、本文の前にそれぞれ新しいページで置く。ページ番号は付けず、文字数にも数えない。登場人物表は「人物一覧」と連動する</td></tr>
       <tr><th>外見</th><td>「外見」メニュー。字詰め・行間・書体・太さ・配色・ページ番号。この端末に記憶する。行数を空欄にすると、画面の幅に入るだけの行数になる</td></tr>
@@ -1122,7 +1126,7 @@ html.ipad #olList .grip{opacity:.7}
 </div>
 <!-- メニューの項目が操作する部品（画面には出さない） -->
 <div id="stash" hidden>
-  <span id="verLine">Bunpitu Version 1.51</span>
+  <span id="verLine">Bunpitu Version 1.52</span>
   <button id="fPrev" type="button">前へ</button>
   <button id="fNext" type="button">次へ</button>
   <button id="pNew" type="button">新しい原稿</button>
@@ -2165,7 +2169,7 @@ function updatePanels(){
   if(pplFor!==curId){ pplFor=curId; migratePeople(); }
   if(notesFor!==curId){ notesFor=curId; document.querySelectorAll('.nbox textarea').forEach(el=>{ el.value=notes[el.dataset.key]||''; }); }
   syncCastBox(); renderCast(); renderPset(); renderMemo();
-  if(tab==='find'){ renderFindList(); if(rubyMode) renderRubyList(); }
+  if(tab==='find'){ renderFindList(); if(rubyMode) renderRubyList(); $('rNone').hidden=doc.includes('《')&&rubyRuns(doc).length>0; }   /* 1.52：ルビがひとつもないときは、その旨を出す */
   if(tab==='lint') renderLintList();
 }
 $('olList').addEventListener('click',e=>{
