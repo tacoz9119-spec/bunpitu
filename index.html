@@ -1122,7 +1122,7 @@ html.ipad #olList .grip{opacity:.7}
 </div>
 <!-- メニューの項目が操作する部品（画面には出さない） -->
 <div id="stash" hidden>
-  <span id="verLine">Bunpitu Version 1.50</span>
+  <span id="verLine">Bunpitu Version 1.51</span>
   <button id="fPrev" type="button">前へ</button>
   <button id="fNext" type="button">次へ</button>
   <button id="pNew" type="button">新しい原稿</button>
@@ -2451,7 +2451,6 @@ function renderMemo(force){
   memoShown=key;
   $('memoN').textContent=L.length?L.length+'件':'';
   let h=(memoAdding?memoForm('',false):'')+L.map((t,i)=>i===memoEdit?memoForm(t,true):`<button type="button" class="pcard" data-i="${i}">${esc(t)}</button>`).join('');
-  if(!L.length&&!memoAdding) h='<p class="small cempty">「＋追加」で、この原稿のメモを1件ずつ書き留めます。</p>';
   memoRendering=true; try{ $('memoList').innerHTML=h; } finally{ memoRendering=false; }
   const f=$('memoList').querySelector('.pedit textarea');
   if(f){ fitPset(f); f.focus({preventScroll:true}); const q=f.value.length; f.setSelectionRange(q,q); f.scrollIntoView({block:'nearest'}); }
