@@ -4513,7 +4513,7 @@ $('syLogout').addEventListener('click',async()=>{
 });
 let rzT=0;
 window.addEventListener('resize',()=>{ clearTimeout(rzT); rzT=setTimeout(resize,120); });
-document.addEventListener('visibilitychange',()=>{ if(document.visibilityState==='hidden'&&dirty&&mode==='server'){ clearTimeout(syncT); syncNow(); } });
+/* 保存・同期は上の visibilitychange ハンドラに統一。 */
 
 /* ページ番号の表示・非表示（この端末に記憶） */
 let showPno=true;
