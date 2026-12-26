@@ -1318,7 +1318,7 @@ html.ipad #olList .grip{opacity:.7}
 </div>
 <!-- メニューの項目が操作する部品（画面には出さない） -->
 <div id="stash" hidden>
-  <span id="verLine">Bunpitu Version 1.56.0</span>
+  <span id="verLine">Bunpitu Version 1.56.1</span>
   <button id="fPrev" type="button">前へ</button>
   <button id="fNext" type="button">次へ</button>
   <button id="pNew" type="button">新しい原稿</button>
@@ -1832,6 +1832,7 @@ function saveCache(){
 }
 
 /* ---------- 同期（Firebase） ---------- */
+const SYNC_COLLECTION='bunpitu';  /* 通常保存・取得・条件付き削除で同じ保存先を使う */
 function schedulePush(ms){ clearTimeout(pushT); if(mode==='online') pushT=setTimeout(pushAll,ms||0); }
 const withTimeout=(p,ms)=>Promise.race([p,new Promise((_,rej)=>setTimeout(()=>rej({code:'timeout'}),ms))]);
 async function pushAll(){
@@ -1849,10 +1850,10 @@ async function pushAll(){
   pushing=false; updateSave(); refreshPanel();
 }
 async function pushOne(r){
-  const ver=r.updatedAt, base=FB.doc(fdb,'users',uid,'bunpitu',r.id);
+  const ver=r.updatedAt, base=FB.doc(fdb,'users',uid,SYNC_COLLECTION,r.id);
   if(r.deleted){
     const who=uid,user=auth&&auth.currentUser;
-    const outcome=await HistoryV2.conditionalDelete({project:CFG.projectId,user,collection:'docs',id:r.id,revision:r.remoteAt,revField:'updatedAt',sub:'parts',expected:r.deleteFingerprint,marker:{deleted:true,updatedAt:ver,title:r.title||'',parts:0},stillValid:()=>uid===who&&recs.get(r.id)===r,selectChild:x=>x.text||''});
+    const outcome=await HistoryV2.conditionalDelete({project:CFG.projectId,user,collection:SYNC_COLLECTION,id:r.id,revision:r.remoteAt,revField:'updatedAt',sub:'parts',expected:r.deleteFingerprint,marker:{deleted:true,updatedAt:ver,title:r.title||'',parts:0},stillValid:()=>uid===who&&recs.get(r.id)===r,selectChild:x=>x.text||''});
     if(outcome==='conflict'){
       const snap=await FB.getDoc(base);if(snap.exists()&&!snap.data().deleted){const full=await fetchRemote(r.id,snap.data());await idbPut(full);recs.set(r.id,full);toast('別の端末の更新があるため、同期先の削除を見送りました。ゴミ箱には元の版が残っています。');return}
     }
@@ -1861,8 +1862,8 @@ async function pushOne(r){
   const arr=[...(r.d||'')], parts=[];
   for(let k=0;k<arr.length;k+=PART) parts.push(arr.slice(k,k+PART).join('')); if(!parts.length) parts.push('');
   const sent=sentParts.get(r.id)||[];
-  for(let k=0;k<parts.length;k++) if(sent[k]!==parts[k]) await withTimeout(FB.setDoc(FB.doc(fdb,'users',uid,'bunpitu',r.id,'parts',String(k)),{text:parts[k]}),30000);
-  for(let k=parts.length;k<(r.rparts||0);k++) await withTimeout(FB.deleteDoc(FB.doc(fdb,'users',uid,'bunpitu',r.id,'parts',String(k))),30000);
+  for(let k=0;k<parts.length;k++) if(sent[k]!==parts[k]) await withTimeout(FB.setDoc(FB.doc(fdb,'users',uid,SYNC_COLLECTION,r.id,'parts',String(k)),{text:parts[k]}),30000);
+  for(let k=parts.length;k<(r.rparts||0);k++) await withTimeout(FB.deleteDoc(FB.doc(fdb,'users',uid,SYNC_COLLECTION,r.id,'parts',String(k))),30000);
   await withTimeout(FB.setDoc(base,{title:r.title||'',types:r.y||'',pids:r.p||'',notes:r.n||{},caret:r.c||0,
     chars:countArr(arr).net,parts:parts.length,updatedAt:ver,deleted:false,device:DEVICE()}),30000);
   sentParts.set(r.id,parts);
@@ -1873,7 +1874,7 @@ async function pushOne(r){
 }
 async function fetchRemote(id,R){
   const n=R.parts||0;
-  const ps=await Promise.all(Array.from({length:n},(_,k)=>FB.getDoc(FB.doc(fdb,'users',uid,'bunpitu',id,'parts',String(k)))));
+  const ps=await Promise.all(Array.from({length:n},(_,k)=>FB.getDoc(FB.doc(fdb,'users',uid,SYNC_COLLECTION,id,'parts',String(k)))));
   if(ps.some(s=>!s.exists()))throw Error('同期原稿の一部を取得できません。');
   const parts=ps.map(s=>((s.data()||{}).text||''));
   sentParts.set(id,parts);
@@ -1937,7 +1938,7 @@ async function applyRemoteInner(id,R){
 function startSync(){
   mode=navigator.onLine?'online':'offline'; updateSave();
   if(unsubRemote) unsubRemote();
-  unsubRemote=FB.onSnapshot(FB.collection(fdb,'users',uid,'bunpitu'),onRemote,err=>{ saveErr=err&&err.code||'error'; updateSave(); });
+  unsubRemote=FB.onSnapshot(FB.collection(fdb,'users',uid,SYNC_COLLECTION),onRemote,err=>{ saveErr=err&&err.code||'error'; updateSave(); });
   checkLatest().then(()=>schedulePush(500));
 }
 /* 起動時やアプリに戻ったときは、最新の版を確かめ終えるまで書けないようにする（古い版に書き足して上書きするのを防ぐ） */
@@ -1954,7 +1955,7 @@ async function checkLatest(){
   if(!navigator.onLine){ setWait(false); return; }
   checking=true; setWait(true);
   try{
-    const id=curId, s=await withTimeout(FB.getDoc(FB.doc(fdb,'users',uid,'bunpitu',id)),6000);
+    const id=curId, s=await withTimeout(FB.getDoc(FB.doc(fdb,'users',uid,SYNC_COLLECTION,id)),6000);
     if(s.exists()){
       const R=s.data(), L=recs.get(id);
       if(L&&(R.updatedAt||0)>(L.remoteAt||0)){ remoteQueue=remoteQueue.then(()=>applyRemote(id,R)); await remoteQueue; }
@@ -4414,7 +4415,7 @@ $('fileIn').addEventListener('change',async()=>{
 });
 
 /* 共通バックアップ v1（Hongaki/Bunpitu） */
-const BAK=BackupV1, BAK_APP='bunpitu', BAK_VER='1.56.0', BAK_NAME='Bunpitu';
+const BAK=BackupV1, BAK_APP='bunpitu', BAK_VER='1.56.1', BAK_NAME='Bunpitu';
 function backupDoc(x){
   BAK.id(x.id); if(typeof x.d!=='string') BAK.fail('本文が不正です。');
   if(x.n!=null&&!BAK.obj(x.n)) BAK.fail('ノートが不正です。');
