@@ -23,7 +23,7 @@ function fixture(opts={}){
   for(const w of writes){if(w.delete)cloud.delete(w.delete);else cloud.set(w.update.name,wire(w.update.name,w.update.fields))}
   return response({});
  };
- const ctx=vm.createContext({TextEncoder,TextDecoder,crypto:webcrypto,AbortController,setTimeout,clearTimeout,fetch,CFG:{projectId:'fixture'},
+ const ctx=vm.createContext({TextEncoder,TextDecoder,crypto:webcrypto,AbortController,setTimeout,clearTimeout,fetch,CFG:{projectId:'fixture'},ownerBinding:{matches:(uid,project)=>uid==='test'&&project==='fixture'},
   uid:'test',auth:{currentUser:user},userEmail:'',mode:'online',recs,sentParts:new Map(),PART:30000,countArr:a=>({net:a.length}),DEVICE:()=>'fixture',
   idbPut:async()=>{},idbDel:async id=>recs.delete(id),requireSaved:async()=>{},V:{lock:async fn=>fn(),stageDelete:async()=>{}},
   toast:()=>{},schedulePush:()=>{},histSave:async()=>{},histWarnCut:()=>{},curId:'not-current',BAK_APP:'bunpitu',liveList:()=>[],newId:()=>crypto.randomUUID(),localPending:false,backupDoc:x=>({id:x.id,title:x.title||'',d:x.d,y:x.y||'',p:x.p||'',n:x.n||{},updatedAt:x.updatedAt})});
