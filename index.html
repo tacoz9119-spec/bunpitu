@@ -470,8 +470,9 @@ html.ipad #ta.composing{background:var(--paper);color:var(--ink)}
   color:var(--ink);text-decoration:underline;text-decoration-color:var(--accent)}
 #ime span{background:var(--paper)}   /* 文字のところだけ紙の色で塗り、残りのマス目は見えるようにする */
 
-#toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:60;
-  background:var(--ink);color:var(--paper);font-size:14px;padding:10px 16px;border-radius:8px;pointer-events:none;max-width:calc(100% - 32px)}
+#toast,.history-v2-toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));right:auto;transform:translateX(-50%);z-index:10001;display:flex;align-items:center;gap:12px;width:max-content;max-width:min(560px,calc(100vw - 32px));box-sizing:border-box;margin:0;padding:8px 12px;border:0;border-radius:6px;background:#303030;color:#fff;font:400 14px/1.5 -apple-system,BlinkMacSystemFont,"Hiragino Sans",sans-serif;box-shadow:0 4px 14px #0003;overflow-wrap:anywhere;text-align:left;pointer-events:none}
+#toast button,.history-v2-toast button{flex:none;min-height:32px;height:auto;padding:0 4px;border:0;border-radius:4px;background:transparent;color:#fff;font:600 14px/1.5 -apple-system,BlinkMacSystemFont,"Hiragino Sans",sans-serif;text-decoration:underline;cursor:pointer;pointer-events:auto}
+#toast button:focus-visible,.history-v2-toast button:focus-visible{outline:2px solid #fff;outline-offset:2px}
 
 .scrim{position:fixed;inset:0;z-index:50;background:var(--scrim);display:flex;align-items:flex-start;justify-content:center;
   padding-top:calc(env(safe-area-inset-top,0px) + 24px);padding-bottom:24px;
@@ -743,7 +744,7 @@ button.lnk,.panel button.lnk{min-height:0;padding:0;border:0;border-radius:0;bac
 /* 浮かんで出る枠：右クリックのメニュー・通知 */
 #ctxMenu{border-radius:10px}
 #ctxMenu button{min-height:32px;font-size:14px;padding-top:0;padding-bottom:0}
-#toast{font-size:14px;border-radius:10px}
+
 
 /* 原稿のページの上の案内：表紙の札は補足の12px */
 .cvtag{font-size:12px}
@@ -862,7 +863,7 @@ html.ipad #subMenu{min-width:200px}
    今の値から置き換え：11px以上→8px、8〜10px→5px、5〜7px→4px。4px以下・0・円はそのまま。
    上部の帯の1行（題名から雲の記号まで）と、集中モードの「戻る」ボタンは今のまま */
 .panel{border-radius:8px}
-#toast,.pdres,#cmpBody .hunk{border-radius:5px}
+.pdres,#cmpBody .hunk{border-radius:5px}
 .fbox input,.nbox textarea,.num input,#pdfPanel .num input,.sybox input,.rbread,#fbText{border-radius:5px}
 .mm,#ctxMenu,#docList,#histList,#histDead{border-radius:8px}   /* メニュー・一覧の枠は大（3段階の分け方による） */
 .panel button,.frow button,#olList .grip,#ctxMenu button{border-radius:4px}
@@ -1302,32 +1303,33 @@ html.ipad #olList .grip{opacity:.7}
   <div class="panel" role="dialog" aria-labelledby="helpTitle">
     <div class="phead"><h2 id="helpTitle">ヘルプ</h2><button id="hpClose" type="button" class="xclose" aria-label="閉じる" title="閉じる"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M3.5 3.5l9 9M12.5 3.5l-9 9" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" fill="none"/></svg></button></div>
     <table class="htbl">
-      <tr><th>本文・見出し</th><td>帯の「本文」「見出し」か⌘1・⌘2。カーソルのある段落の種類が変わる。見出しは「目次」タブに並ぶ</td></tr>
-      <tr><th>ルビ・傍点</th><td>文字を選んで帯の「ルビ」「傍点」。ルビは、横に出る欄に読みを入れてEnter。原稿には「｜親文字《よみ》」「《《傍点を付ける文字》》」の形で入る。この形を直接入力してもよい。付けたルビは、読みを押すと直す・外すができる</td></tr>
-      <tr><th>改ページ</th><td>帯の「改ページ」。カーソルの位置から、次のページに送る</td></tr>
-      <tr><th>元に戻す</th><td>⌘Z（やり直しは⇧⌘Z）</td></tr>
-      <tr><th>ページの移動</th><td>帯の矢印。1ページずつ、または10ページずつ進む・戻る</td></tr>
-      <tr><th>目次</th><td>左パネルの「目次」タブ。見出しと、次の見出しまでの文字数が並ぶ。見出しを押すとその位置に移る。右端のつまみをドラッグすると、次の見出しまでの本文ごと並べ替える</td></tr>
-      <tr><th>人物</th><td>「人物」タブ。「人物一覧」と「人物設定」は、「＋追加」で1件ずつ加え、押して直す。Enterかほかの場所を押すと決まり、Escで直す前に戻る</td></tr>
-      <tr><th>メモ</th><td>「メモ」タブ。原稿ごとに、「＋追加」で1件ずつ書き留める。新しいメモは一番上に加わる。押して直し、Enterかほかの場所を押すと決まる（Shift＋Enterで改行、Escで直す前に戻る）。テキストには書き出されない</td></tr>
-      <tr><th>校正</th><td>「校正」タブ。句読点やカギ括弧の重複、閉じていないカッコ、日本語のあいだの半角の空白、ルビ・傍点の記号の誤り、段落の頭の字下げ漏れを、原稿の順に並べる。本文では、その字の右に波線を引く</td></tr>
-      <tr><th>検索</th><td>左パネルの「検索」タブか⌘F。Enterで次へ、⇧Enterで前へ。一覧の行を押すと、その位置に移る。Escで原稿に戻る。置き換える語を入れて「置き換え」「すべて置き換え」</td></tr>
-      <tr><th>ルビの一覧</th><td>「検索」タブの「ルビの一覧」の「表示」。ルビを付けた箇所を一覧にし、本文ではルビの右に線を引く。「親文字ごと」では同じ親文字のルビをまとめ、読みが違うものを知らせる。「検索の結果」と別に開く・隠すができる</td></tr>
-      <tr><th>文字数</th><td>右上に、原稿用紙換算（20字×20行）の枚数と文字数を出す。改行と、ルビ・傍点の記号と読みは数えない</td></tr>
-      <tr><th>表紙・登場人物表・<br>あらすじ</th><td>「その他」メニュー。この順に、本文の前にそれぞれ新しいページで置く。ページ番号は付けず、文字数にも数えない。登場人物表は「人物一覧」と連動する</td></tr>
-      <tr><th>外見</th><td>「外見」メニュー。字詰め・行間・書体・太さ・配色・ページ番号。この端末に記憶する。行数を空欄にすると、画面の幅に入るだけの行数になる</td></tr>
-      <tr><th>文庫表示</th><td>「外見」メニュー。文庫本と同じ縦横比のページに、決まった字詰めで見開きに表示する</td></tr>
-      <tr><th>以前の版</th><td>「原稿」メニューの「以前の版…」。この端末に自動で残した版と比べたり、戻したりできる（直近の5件と、30日分を1日1件）</td></tr>
-      <tr><th>バックアップ</th><td id="bakRow">「原稿」メニューの「バックアップを保存」「バックアップから読み込む…」。すべての原稿を1つのZIPにまとめる（旧JSONも読み込み可能）</td></tr>
-      <tr><th>集中モード</th><td>帯の右の四隅のアイコン。原稿だけを表示する。右上の「戻る」かEscで終える</td></tr>
-      <tr><th>読み込みと書き出し</th><td>「原稿」メニューの「テキストを読み込む…」「テキストで書き出す」「PDFで書き出す…」「本文をコピー」。PDFはA4横で、字詰めや余白はボックスで決める。テキストではルビを「親文字（よみ）」の形にする</td></tr>
-      <tr><th>保存</th><td id="saveRow">原稿はこの端末の中に保存。ログインすると、ほかの端末と同期する</td></tr>
+      <tr><th scope="row">本文・見出し</th><td>帯のボタン、または⌘1・⌘2で段落の種類を変更</td></tr>
+      <tr><th scope="row">ルビ・傍点</th><td>文字を選択して帯の「ルビ」「傍点」。記法：｜親文字《よみ》、《《傍点を付ける文字》》</td></tr>
+      <tr><th scope="row">改ページ</th><td>帯の「改ページ」でカーソル位置から次のページへ</td></tr>
+      <tr><th scope="row">元に戻す</th><td>⌘Z（やり直し：⇧⌘Z）</td></tr>
+      <tr><th scope="row">ページの移動</th><td>帯の矢印で1ページまたは10ページずつ移動</td></tr>
+      <tr><th scope="row">目次</th><td>目次タブで見出しへ移動。つまみをドラッグして本文ごと並び替え</td></tr>
+      <tr><th scope="row">人物</th><td>人物タブで人物一覧・人物設定を登録</td></tr>
+      <tr><th scope="row">メモ</th><td>メモタブで原稿ごとのメモを登録。書き出しには含めない</td></tr>
+      <tr><th scope="row">検索</th><td>検索タブまたは⌘F。Enterで次へ、⇧Enterで前へ。置き換えも可能</td></tr>
+      <tr><th scope="row">校正</th><td>校正タブで記号・空白・ルビ・傍点・字下げの誤りを確認。本文に波線を表示</td></tr>
+      <tr><th scope="row">ルビの一覧</th><td>検索タブでルビを一覧表示。親文字ごとに読みの違いを確認</td></tr>
+      <tr><th scope="row">文字数</th><td>右上に文字数・原稿用紙換算枚数（20字×20行）を表示。改行・ルビの読み等は除外</td></tr>
+      <tr><th scope="row">外見</th><td>外見メニューで字詰め・行間・書体・配色などを設定</td></tr>
+      <tr><th scope="row">文庫表示</th><td>外見メニューで文庫本の見開き表示に切り替え</td></tr>
+      <tr><th scope="row">集中モード</th><td>帯の四隅のアイコン。右上の終了ボタンまたはEscで終了</td></tr>
+      <tr><th scope="row">表紙・登場人物表・あらすじ</th><td>その他メニューで追加。本文の文字数には含めない</td></tr>
+      <tr><th scope="row">読み込み・書き出し</th><td>原稿メニューでテキストの読み込み・書き出し、PDF（A4横）、本文コピー</td></tr>
+      <tr><th scope="row">保存・同期</th><td id="saveRow">端末に自動保存。ログイン中は原稿を同期。履歴・ゴミ箱は端末のみ</td></tr>
+      <tr><th scope="row">以前の版</th><td>原稿メニューから自動保存された版を確認・復元。重要な版は固定保存できる</td></tr>
+      <tr><th scope="row">ゴミ箱</th><td>削除した原稿を原則30日間保管。復元・完全削除が可能</td></tr>
+      <tr><th scope="row">バックアップ</th><td id="bakRow">原稿メニューからZIP形式で保存・読み込み。旧JSONにも対応</td></tr>
     </table>
   </div>
 </div>
 <!-- メニューの項目が操作する部品（画面には出さない） -->
 <div id="stash" hidden>
-  <span id="verLine">Version 1.60.1</span>
+  <span id="verLine">Version 1.60.2</span>
   <button id="fPrev" type="button">前へ</button>
   <button id="fNext" type="button">次へ</button>
   <button id="pNew" type="button">新しい原稿</button>
@@ -1434,14 +1436,14 @@ html.ipad #olList .grip{opacity:.7}
   <button type="button" role="menuitem" data-act="copy">コピー</button>
   <button type="button" role="menuitem" data-act="paste">ペースト</button>
   <hr>
-  <button type="button" role="menuitem" data-act="ruby">ルビ…</button>
+  <button type="button" role="menuitem" data-act="ruby">ルビ</button>
   <button type="button" role="menuitem" data-act="emph">傍点</button>
   <hr>
   <button type="button" role="menuitemradio" data-act="body">本文</button>
   <button type="button" role="menuitemradio" data-act="head">見出し</button>
 </div>
 <div id="rescueNotice" hidden><span role="alert">端末に保存できません。アプリを閉じる前に退避してください。</span><button id="rescueNow" type="button">緊急退避</button></div>
-<div id="toast" hidden></div>
+<div id="toast" hidden role="status"></div>
 
 <script>
 /* HistoryV2: local history and trash. Existing version-1 snapshots are retained.
@@ -1565,7 +1567,7 @@ function make(o){
   const dead=new Map();for(const r of all)if(!o.active(r.doc)&&!ts.some(t=>t.doc===r.doc)&&!o.pending(r.doc)&&!dead.has(r.doc))dead.set(r.doc,r);
   const old=[...dead.values()];if(old.length){const g=section(d,'旧方式の削除履歴','削除日時と最新状態は確認できません。別文書としてのみ作り直します。');if(old.some(r=>!r.owner&&owner()!=='local')&&!unknown)g.append(button('所有者未確認の旧履歴を確認',()=>{if(confirm('ご自身の旧履歴である場合のみ表示してください。'))return showTrash(true)}));for(const r of old.filter(x=>unknown||x.owner||owner()==='local'))g.append(button((r.title||'無題')+'　'+new Date(r.at).toLocaleDateString('ja-JP'),async()=>{if(confirm('旧履歴から別の文書を作り直しますか？')){await lock(()=>o.restoreVersion(r,true));close()}}))}
  }
- function undoToast(t){if(undoEl)undoEl.remove();const x=el('div');x.className='history-v2-toast';x.append(el('span','ゴミ箱に移しました。'),button('元に戻す',async()=>{await restore(t.key);x.remove()}));document.body.append(x);undoEl=x;setTimeout(()=>x.remove(),10000)}
+ function undoToast(t){if(undoEl)undoEl.remove();const x=el('div');x.className='history-v2-toast';x.setAttribute('role','status');x.append(el('span','ゴミ箱に移しました。'),button('元に戻す',async()=>{await restore(t.key);x.remove()}));document.body.append(x);undoEl=x;setTimeout(()=>x.remove(),5000)}
  async function backup(){const [h,t]=await Promise.all([rows(),trash()]);return {history:h.map(x=>B.strip(x,['owner'])),trash:t.map(x=>B.strip(x,['owner']))}}
  function checkedTrash(raw){if(!B.obj(raw)||!Number.isFinite(raw.deletedAt)||raw.deletedAt<=0||!B.obj(raw.body))B.fail('ゴミ箱データが不正です。');B.id(raw.key);B.id(raw.doc);return raw}
  function incomingTrash(data){if(data.historySchema!=null&&data.historySchema!==2)B.fail('未対応の履歴・ゴミ箱形式です。');const a=B.arr(data.trash||[],'ゴミ箱'),keys=new Set();for(const x of a){checkedTrash(x);if(keys.has(x.key))B.fail('ゴミ箱のIDが重複しています。');keys.add(x.key)}return a}
@@ -1678,11 +1680,10 @@ g.AtomicSyncV1={hash,equal,valid,read,target,commit,parts,readParts,confirmed,ba
 .history-v2-dialog h2,.history-v2-dialog h3{margin:0;font-size:1.1em}
 .history-v2-dialog p{font-size:.93em;margin:8px 0;line-height:1.55}
 .history-v2-dialog section{padding:12px 0;border-top:1px solid #8885}
-.history-v2-dialog button,.history-v2-toast button{font:inherit;color:CanvasText;background:Canvas;border:1px solid #8888;border-radius:8px;padding:8px 12px;cursor:pointer}
+.history-v2-dialog button{font:inherit;color:CanvasText;background:Canvas;border:1px solid #8888;border-radius:8px;padding:8px 12px;cursor:pointer}
 .history-v2-dialog button:disabled{opacity:.5}
 .history-v2-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:8px 0}
 .history-v2-preview{white-space:pre-wrap;overflow-wrap:anywhere;max-height:160px;overflow:auto}
-.history-v2-toast{position:fixed;z-index:10001;bottom:18px;left:50%;transform:translateX(-50%);background:Canvas;color:CanvasText;border:1px solid #8888;border-radius:12px;display:flex;align-items:center;gap:10px;padding:10px;box-shadow:0 5px 25px #0003}
 
 </style>
 <script>
@@ -3038,7 +3039,7 @@ document.addEventListener('pointerdown',e=>{
 $('castList').addEventListener('contextmenu',e=>{
   const b=e.target.closest('.crow'); if(!b||castLocked()) return;
   e.preventDefault(); const i=+b.dataset.i;
-  popMenu(b,[{label:'直す',act:()=>{ castAdding=false; castEdit=i; renderCast(true); }},{label:'上へ',act:()=>castMove(i,-1)},{label:'下へ',act:()=>castMove(i,1)},'-',{label:'削除…',danger:true,act:()=>confirmBox('人物を削除',`「${castLines()[i].trim()}」を人物一覧から削除しますか？`,()=>castDel(i))}],'left',{ctx:true});
+  popMenu(b,[{label:'直す',act:()=>{ castAdding=false; castEdit=i; renderCast(true); }},{label:'上へ',act:()=>castMove(i,-1)},{label:'下へ',act:()=>castMove(i,1)},'-',{label:'削除',danger:true,act:()=>confirmBox('人物を削除',`「${castLines()[i].trim()}」を人物一覧から削除しますか？`,()=>castDel(i))}],'left',{ctx:true});
 });
 
 /* ---------- 人物設定（Version 1.44：Writer の「この原稿のメモ」と同じカード） ----------
@@ -3126,7 +3127,7 @@ document.addEventListener('pointerdown',e=>{
 $('psetList').addEventListener('contextmenu',e=>{
   const b=e.target.closest('.pcard'); if(!b||castLocked()) return;
   e.preventDefault(); const i=+b.dataset.i;
-  popMenu(b,[{label:'直す',act:()=>{ psetAdding=false; psetEdit=i; renderPset(true); }},{label:'上へ',act:()=>psetMove(i,-1)},{label:'下へ',act:()=>psetMove(i,1)},'-',{label:'削除…',danger:true,act:()=>{ const t=psetList()[i].replace(/\s+/g,' ').trim(), s=t.length>16?t.slice(0,16)+'…':t;
+  popMenu(b,[{label:'直す',act:()=>{ psetAdding=false; psetEdit=i; renderPset(true); }},{label:'上へ',act:()=>psetMove(i,-1)},{label:'下へ',act:()=>psetMove(i,1)},'-',{label:'削除',danger:true,act:()=>{ const t=psetList()[i].replace(/\s+/g,' ').trim(), s=t.length>16?t.slice(0,16)+'…':t;
     confirmBox('人物設定を削除',`「${s}」を削除しますか？`,()=>{ setPset(psetList().filter((_,k)=>k!==i)); toast('人物設定を1件削除しました'); }); }}],'left',{ctx:true});
 });
 
@@ -3212,7 +3213,7 @@ document.addEventListener('pointerdown',e=>{
 $('memoList').addEventListener('contextmenu',e=>{
   const b=e.target.closest('.pcard'); if(!b||castLocked()) return;
   e.preventDefault(); const i=+b.dataset.i;
-  popMenu(b,[{label:'直す',act:()=>{ memoAdding=false; memoEdit=i; renderMemo(true); }},{label:'上へ',act:()=>memoMove(i,-1)},{label:'下へ',act:()=>memoMove(i,1)},'-',{label:'削除…',danger:true,act:()=>{ const t=memoList()[i].replace(/\s+/g,' ').trim(), s=t.length>16?t.slice(0,16)+'…':t;
+  popMenu(b,[{label:'直す',act:()=>{ memoAdding=false; memoEdit=i; renderMemo(true); }},{label:'上へ',act:()=>memoMove(i,-1)},{label:'下へ',act:()=>memoMove(i,1)},'-',{label:'削除',danger:true,act:()=>{ const t=memoList()[i].replace(/\s+/g,' ').trim(), s=t.length>16?t.slice(0,16)+'…':t;
     confirmBox('メモを削除',`「${s}」を削除しますか？`,()=>memoDel(i)); }}],'left',{ctx:true});
 });
 
@@ -3970,7 +3971,10 @@ $('bUndo').addEventListener('click',()=>{ restore(undo,redo); refocus(); });
 $('bRedo').addEventListener('click',()=>{ restore(redo,undo); refocus(); });
 
 let toastTimer=0;
-function toast(msg,ms){ const t=$('toast'); t.textContent=msg; t.hidden=false; clearTimeout(toastTimer); toastTimer=setTimeout(()=>t.hidden=true,ms||2600); }
+function toastDelay(message,actionable=false){
+  return /できな|できません|失敗|エラー|競合|中止|見送り|不明|確認して|確認でき|注意|保護|緊急退避|ありません|してください|上限|不足|不正/.test(String(message))?6000:actionable?5000:2000;
+}
+function toast(msg,ms){ const t=$('toast'); t.textContent=msg; t.hidden=false; clearTimeout(toastTimer); toastTimer=setTimeout(()=>t.hidden=true,ms||toastDelay(msg)); }
 $('fbClose').addEventListener('click',()=>$('fallback').hidden=true);
 titleIn.addEventListener('input',()=>{ title=titleIn.value; markDirty(); saveCache(); paintCover(); });
 
@@ -4704,7 +4708,7 @@ $('fileIn').addEventListener('change',async()=>{
 });
 
 /* 共通バックアップ v1（Hongaki/Bunpitu） */
-const BAK=BackupV1, BAK_APP='bunpitu', BAK_VER='1.60.1', BAK_NAME='Bunpitu';
+const BAK=BackupV1, BAK_APP='bunpitu', BAK_VER='1.60.2', BAK_NAME='Bunpitu';
 function backupDoc(x){
   BAK.id(x.id); if(typeof x.d!=='string') BAK.fail('本文が不正です。');
   if(x.n!=null&&!BAK.obj(x.n)) BAK.fail('ノートが不正です。');
@@ -4918,7 +4922,7 @@ function applyLint(){ document.documentElement.classList.toggle('nolint',!showLi
 applyLint();
 /* ---------- 「原稿」「外見」「その他」のメニュー（Googleドキュメント風。Hongaki 1.64 と同じ作り。Version 1.24） ----------
    ・押したボタンの下に開く。Mac と iPad で同じ作り（iPadは行を高くする）
-   ・操作の項目：押すと実行して閉じる。「…」の付いた項目は、ボックスを開く
+   ・操作の項目：押すと実行して閉じる。必要に応じてボックスを開く
    ・選ぶ項目（下線のタブ）と、✓で切り替える項目：押してもメニューは閉じない
    ・実際の処理は、画面に出さない部品（#stash）のボタンやチェックボックスを押して行う
    ・ウェブアプリ版（端末に保存＋同期）とアーティファクト版（Claudeのサーバーに保存）の両方で動くように、
@@ -4935,34 +4939,34 @@ async function openSync(){
   $('docsTitle').textContent=CFG?'ログイン':'同期';
   $('docsPanel').hidden=false; renderList();
 }
-/* 「その他」の同期の行（Version 1.31）：未ログインは「ログイン…」、ログイン中は「今すぐ同期」「ログアウト」 */
+/* 「その他」の同期の行（Version 1.31）：未ログインは「ログイン」、ログイン中は「今すぐ同期」「ログアウト」 */
 function syncRows(){
-  if(!CFG) return [{open:openSync,label:'同期…',hint:'同期なし'}];
-  if(!uid) return [{open:openSync,label:'ログイン…'}];
-  return [{open:openSyncDetails,label:'同期の詳細…',hint:$('sSave').textContent},{act:'syNow',label:'今すぐ同期'},{act:'syLogout',label:'ログアウト',hint:userEmail||''}];
+  if(!CFG) return [{open:openSync,label:'同期',hint:'同期なし'}];
+  if(!uid) return [{open:openSync,label:'ログイン'}];
+  return [{open:openSyncDetails,label:'同期の詳細',hint:$('sSave').textContent},{act:'syNow',label:'今すぐ同期'},{act:'syLogout',label:'ログアウト',hint:userEmail||''}];
 }
 const MENUS={
   bMan:()=>{
     return [
       {act:'pNew',label:'新しい原稿'},
-      {open:openMan,label:'原稿を開く…'},
-      {act:'pImport',label:'テキストを読み込む…'},
+      {open:openMan,label:'原稿を開く'},
+      {act:'pImport',label:'テキストを読み込む'},
       '-',
       {act:'pTxt',label:'テキストで書き出す'},
-      {act:'pPdf',label:'PDFで書き出す…'},
+      {act:'pPdf',label:'PDFで書き出す'},
       {act:'pCopy',label:'本文をコピー'},
       '-',
-      {act:'pHist',label:'以前の版…'},
+      {act:'pHist',label:'以前の版'},
       {act:'pBackup',label:'バックアップを保存'},
-      ...(IS_WEB?[{act:'pRestore',label:'バックアップから読み込む…'}]:[]),
-      {act:'pTrash',label:'ゴミ箱…'},
+      ...(IS_WEB?[{act:'pRestore',label:'バックアップから読み込む'}]:[]),
+      {act:'pTrash',label:'ゴミ箱'},
       {act:'pRescue',label:'編集中の原稿を緊急退避',danger:saveErr==='local'},
       '-',
-      {open:()=>{ ta.blur(); $('delName').textContent=title||'無題'; $('delPanel').hidden=false; },label:'この原稿を削除…',danger:true}
+      {open:()=>{ ta.blur(); $('delName').textContent=title||'無題'; $('delPanel').hidden=false; },label:'この原稿を削除',danger:true}
     ];
   },
   bLook:()=>[
-    {open:()=>{ ta.blur(); applyLookUI(); $('lookPanel').hidden=false; },label:'字詰め…'},
+    {open:()=>{ ta.blur(); applyLookUI(); $('lookPanel').hidden=false; },label:'字詰め'},
     {sub:'lhSel',label:'行間'},
     {sub:'fontSel',label:'書体'},
     {sub:'weightSel',label:'太さ'},
@@ -4979,7 +4983,7 @@ const MENUS={
     {chk:'pSyn',label:'あらすじ'},
     '-',
     ...(IS_WEB?syncRows():[]),
-    {open:()=>{ ta.blur(); renderList(); $('helpPanel').hidden=false; },label:'ヘルプ…'},
+    {open:()=>{ ta.blur(); renderList(); $('helpPanel').hidden=false; },label:'ヘルプ'},
     '-',{ver:1}   /* 版の表示（1.48：ヘルプの最下部から移した） */
   ]
 };
