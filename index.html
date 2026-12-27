@@ -3213,7 +3213,7 @@ function updatePanels(){
     $('olList').innerHTML=items.map((x,k)=>{
       /* 1.50：Writer の構造と同じ1行（見出し・右に次の見出しまでの文字数）。枚数は、押さえたときの説明に出す */
       const h=K&&K.heads[x.pid], m=h?fmt(h.net):'', tt=h?` title="${fmt(h.net)}文字・${h.mai.toFixed(1)}枚"`:'';
-      return `<li><button type="button" data-i="${x.i}"${tt}><span class="t">${esc(x.text||'（見出しの文言なし）')}</span><span class="m">${m}</span></button>${GRIP}</li>`;
+      return `<li>${GRIP}<button type="button" data-i="${x.i}"${tt}><span class="t">${esc(x.text||'（見出しの文言なし）')}</span><span class="m">${m}</span></button></li>`;
     }).join('');
     $('olEmpty').hidden=items.length>0;
   }
@@ -4999,7 +4999,7 @@ $('fileIn').addEventListener('change',async()=>{
 });
 
 /* 共通バックアップ v1（Hongaki/Bunpitu） */
-const BAK=BackupV1, BAK_APP='bunpitu', BAK_VER='1.60.15', BAK_NAME='Bunpitu';
+const BAK=BackupV1, BAK_APP='bunpitu', BAK_VER='1.60.16', BAK_NAME='Bunpitu';
 function backupDoc(x){
   BAK.id(x.id); if(typeof x.d!=='string') BAK.fail('本文が不正です。');
   if(x.n!=null&&!BAK.obj(x.n)) BAK.fail('ノートが不正です。');
