@@ -841,8 +841,7 @@ html.ipad .mm .mrow,html.ipad .mm .mcho,html.ipad .mm .mcho button{height:40px;m
 /* 階層の2段目（Hongaki 1.69 と同じ。Version 1.29） */
 .mm .marr{flex:0 0 auto;margin-left:20px;color:var(--muted)}
 .mm .mrow.open{background:var(--pill)}
-#subMenu{min-width:168px;z-index:56}
-html.ipad #subMenu{min-width:200px}
+#subMenu{z-index:56}
 /* ===== 角の丸みを3段階（大8px・中5px・小4px）にそろえる（Version 1.30） =====
    今の値から置き換え：11px以上→8px、8〜10px→5px、5〜7px→4px。4px以下・0・円はそのまま。
    上部の帯の1行（題名から雲の記号まで）は今のまま */
@@ -1164,7 +1163,9 @@ html.ipad #olList .grip{opacity:.7}
 :root[data-theme="dark"]{--hair:#2C3335}
 @media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--hair:#2C3335}}
 .tools button.menu-icon svg,button.tb.menu-icon svg,.bar .ib svg{width:16px;height:16px}
-.writing-settings-menu{position:fixed;z-index:65;display:flex;flex-direction:column;box-sizing:border-box;width:276px;max-width:calc(100vw - 16px);max-height:calc(100dvh - 16px);overflow:auto;background:var(--paper,var(--surface,Canvas));color:var(--ink,var(--fg,CanvasText));border:1px solid var(--edge,var(--line,#CDD2D3));border-radius:8px;box-shadow:0 6px 24px rgba(0,0,0,.16),0 1px 3px rgba(0,0,0,.08);padding:6px 0;font:400 14px/1.4 -apple-system,BlinkMacSystemFont,"Hiragino Sans",sans-serif;writing-mode:horizontal-tb}
+:root{--writing-toolbar-menu-width:276px}
+#topMenu,#subMenu{width:var(--writing-toolbar-menu-width);min-width:0;max-width:calc(100vw - 16px);max-height:calc(100dvh - 16px)}
+.writing-settings-menu{position:fixed;z-index:65;display:flex;flex-direction:column;box-sizing:border-box;width:var(--writing-toolbar-menu-width);max-width:calc(100vw - 16px);max-height:calc(100dvh - 16px);overflow:auto;background:var(--paper,var(--surface,Canvas));color:var(--ink,var(--fg,CanvasText));border:1px solid var(--edge,var(--line,#CDD2D3));border-radius:8px;box-shadow:0 6px 24px rgba(0,0,0,.16),0 1px 3px rgba(0,0,0,.08);padding:6px 0;font:400 14px/1.4 -apple-system,BlinkMacSystemFont,"Hiragino Sans",sans-serif;writing-mode:horizontal-tb}
 .writing-settings-menu[hidden]{display:none!important}
 #writingSettingsSubmenu{z-index:66}
 .writing-settings-menu .wsm-item{display:flex;flex:0 0 auto;align-items:center;box-sizing:border-box;width:100%;min-height:32px;gap:0;padding:5px 14px 5px 8px;margin:0;background:transparent;color:inherit;border:0;border-radius:0;cursor:pointer;font:inherit;text-align:left;white-space:normal}
@@ -1435,7 +1436,7 @@ function createWritingSettingsMenu(o){
 <div class="cm-row"><span class="cm-label">最終同期確認（この端末）</span><span class="cm-value" id="settings-last"></span></div>
 <div class="cm-row" hidden><span class="cm-label">送信未確認</span><span class="cm-value" id="settings-pending"></span></div>
 <div class="cm-row" hidden><span class="cm-label">受信エラー</span><span class="cm-value" id="settings-receive"></span></div><button type="button" class="cm-row" id="settings-now">今すぐ同期</button><button type="button" class="cm-row cm-danger" id="settings-logout">ログアウト</button></div><p class="cm-note" id="settings-scope">同期対象：原稿<br>端末のみ：履歴・ゴミ箱</p></div>
-    </div><div class="cm-box cm-help" id="settings-help"><button type="button" class="cm-row" id="settings-help-open">ヘルプ<svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 4.5l5.5 5.5L8 15.5"/></svg></button></div><p class="cm-note" id="settings-version">Version 1.60.8</p>
+    </div><div class="cm-box cm-help" id="settings-help"><button type="button" class="cm-row" id="settings-help-open">ヘルプ<svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 4.5l5.5 5.5L8 15.5"/></svg></button></div><p class="cm-note" id="settings-version">Version 1.60.9</p>
   </div>
 </div>
 <div class="scrim" id="manPanel" hidden>
@@ -1500,7 +1501,7 @@ function createWritingSettingsMenu(o){
 </div>
 <!-- メニューの項目が操作する部品（画面には出さない） -->
 <div id="stash" hidden>
-  <span id="verLine">Version 1.60.8</span>
+  <span id="verLine">Version 1.60.9</span>
   <button id="fPrev" type="button">前へ</button>
   <button id="fNext" type="button">次へ</button>
   <button id="pNew" type="button">新しい原稿</button>
@@ -4859,7 +4860,7 @@ $('fileIn').addEventListener('change',async()=>{
 });
 
 /* 共通バックアップ v1（Hongaki/Bunpitu） */
-const BAK=BackupV1, BAK_APP='bunpitu', BAK_VER='1.60.8', BAK_NAME='Bunpitu';
+const BAK=BackupV1, BAK_APP='bunpitu', BAK_VER='1.60.9', BAK_NAME='Bunpitu';
 function backupDoc(x){
   BAK.id(x.id); if(typeof x.d!=='string') BAK.fail('本文が不正です。');
   if(x.n!=null&&!BAK.obj(x.n)) BAK.fail('ノートが不正です。');
@@ -5166,13 +5167,14 @@ function drawMenu(){
 }
 /* 階層の2段目（「行間」「書体」などを選ぶ小さなメニュー。Hongaki 1.69 と同じ。Version 1.29）
    Mac：マウスを載せると開く。iPad：押すと開く。選ぶと、設定を変えてメニュー全体を閉じる */
-let subFor=null, subT=0;
+let subFor=null, subT=0, subReplacesRoot=false;
 function closeSub(){
   clearTimeout(subT);
   if(subFor==null) return;
   const row=$('topMenu').querySelector(`.msub[data-i="${subFor}"]`);
   if(row){ row.classList.remove('open'); row.setAttribute('aria-expanded','false'); }
   subFor=null; $('subMenu').hidden=true; $('subMenu').innerHTML='';
+  if(subReplacesRoot){$('topMenu').hidden=false;subReplacesRoot=false;}
 }
 function openSub(i,focus){
   clearTimeout(subT);
@@ -5184,25 +5186,24 @@ function openSub(i,focus){
   s.innerHTML=[...$(it.sub).querySelectorAll('button')].map((b,k)=>{ const on=b.getAttribute('aria-pressed')==='true';
     return `<button type="button" class="mrow" role="menuitemradio" aria-checked="${on}" data-k="${k}"><span class="mck">${on?'✓':''}</span><span class="mlb">${esc(b.textContent)}</span></button>`; }).join('');
   s.setAttribute('aria-label',it.label);
-  s.hidden=false; s.style.left='0px'; s.style.top='0px'; s.style.width='';
-  const need=Math.ceil(Math.max(0,...[...s.children].map(c=>c.scrollWidth)));
-  if(need>s.clientWidth) s.style.width=Math.min(need+12,innerWidth-16)+'px';
-  const m=$('topMenu').getBoundingClientRect(), r=row.getBoundingClientRect(), w=s.offsetWidth, h=s.offsetHeight;
-  let x=m.right-2; if(x+w>innerWidth-8) x=Math.max(8,m.left-w+2);
-  const y=Math.max(8,Math.min(r.top-7,innerHeight-h-8));
+  s.hidden=false; s.style.left='0px'; s.style.top='0px';
+  const m=$('topMenu').getBoundingClientRect(), r=row.getBoundingClientRect(), w=s.offsetWidth;
+  const right=m.right-2+w<=innerWidth-8, left=m.left-w+2>=8;
+  subReplacesRoot=!right&&!left;
+  if(subReplacesRoot){
+    $('topMenu').hidden=true;
+    s.insertAdjacentHTML('afterbegin','<button type="button" class="mrow" role="menuitem" data-menu-back="true"><span class="mck">‹</span><span class="mlb">戻る</span></button><div class="msep" role="separator"></div>');
+  }
+  const x=right?m.right-2:left?m.left-w+2:m.left;
+  const y=Math.max(8,Math.min(subReplacesRoot?m.top:r.top-7,innerHeight-s.offsetHeight-8));
   s.style.left=Math.round(x)+'px'; s.style.top=Math.round(y)+'px';
-  if(focus){ const f=s.querySelector('button'); if(f) f.focus(); }
+  if(focus||subReplacesRoot){ const f=s.querySelector('button'); if(f) f.focus({preventScroll:true}); }
 }
 function placeMenu(){
   const m=$('topMenu'), r=$(menuFor).getBoundingClientRect(), t=$('tools').getBoundingClientRect();
   const top=Math.round(Math.max(r.bottom,t.bottom)+6);
   m.style.top=top+'px'; m.style.maxHeight=(innerHeight-top-12)+'px';
   m.style.left='0px';
-  /* 幅は、いちばん長い行に合わせる。Safari（Macのウェブアプリ・iPad）は、選ぶ項目の行の名前の欄（5.2em）を幅の計算に入れず、
-     メニューが狭くなって右端が見切れるため、行の中身の幅を測り直して、足りなければ広げる（Version 1.26） */
-  m.style.width='';
-  const need=Math.ceil(Math.max(0,...[...m.children].map(c=>c.scrollWidth)));
-  if(need>m.clientWidth) m.style.width=Math.min(need+12,innerWidth-16)+'px';   /* 枠の2pxと、行の右の余白10pxを足す */
   const w=m.offsetWidth;
   m.style.left=Math.round(Math.max(8,Math.min(r.left-4,innerWidth-w-8)))+'px';
 }
@@ -5255,6 +5256,8 @@ $('subMenu').addEventListener('mousedown',e=>{ if(e.target.closest('button')) e.
 /* マウスを載せた行に合わせて、2段目を開いたり閉じたりする（少し待ってから。斜めに動かしたときに閉じないように） */
 $('topMenu').addEventListener('pointerover',e=>{
   if(e.pointerType!=='mouse') return;
+  const mr=$('topMenu').getBoundingClientRect();
+  if(mr.right-2+mr.width>innerWidth-8&&mr.left-mr.width+2<8) return;
   const b=e.target.closest('button.mrow'); if(!b) return;
   clearTimeout(subT);
   if(b.classList.contains('msub')){ const i=+b.dataset.i; if(subFor!==i) subT=setTimeout(()=>openSub(i),subFor==null?60:180); }
@@ -5263,6 +5266,7 @@ $('topMenu').addEventListener('pointerover',e=>{
 $('subMenu').addEventListener('pointerover',()=>clearTimeout(subT));
 $('subMenu').addEventListener('click',e=>{
   const b=e.target.closest('button'); if(!b||subFor==null) return;
+  if(b.dataset.menuBack){const i=subFor;closeSub();$('topMenu').querySelector(`.msub[data-i="${i}"]`)?.focus({preventScroll:true});return;}
   const it=menuItems[subFor];
   $(it.sub).querySelectorAll('button')[+b.dataset.k].click();
   closeMenu('text');
