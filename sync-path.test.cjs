@@ -23,11 +23,15 @@ function fixture(opts={}){
   for(const w of writes){if(w.delete)cloud.delete(w.delete);else cloud.set(w.update.name,wire(w.update.name,w.update.fields))}
   return response({});
  };
- const ctx=vm.createContext({TextEncoder,TextDecoder,crypto:webcrypto,AbortController,setTimeout,clearTimeout,fetch,CFG:{projectId:'fixture'},ownerBinding:{matches:(uid,project)=>uid==='test'&&project==='fixture'},
+ // In-memory device storage; never access actual browser storage.
+ const storage=new Map();
+ if(opts.recoveryRoute)storage.set('fresh-sync-workspace-v1-bunpitu',JSON.stringify(opts.recoveryRoute));
+ const localStorage={getItem:key=>storage.get(key)??null,setItem:(key,val)=>storage.set(key,String(val)),removeItem:key=>storage.delete(key)};
+ const ctx=vm.createContext({localStorage,TextEncoder,TextDecoder,crypto:webcrypto,AbortController,setTimeout,clearTimeout,fetch,CFG:{projectId:'fixture'},ownerBinding:{matches:(uid,project)=>uid==='test'&&project==='fixture'},
   uid:'test',auth:{currentUser:user},userEmail:'',mode:'online',recs,sentParts:new Map(),PART:30000,countArr:a=>({net:a.length}),DEVICE:()=>'fixture',
   idbPut:async()=>{},idbDel:async id=>recs.delete(id),requireSaved:async()=>{},V:{lock:async fn=>fn(),stageDelete:async()=>{}},
   toast:()=>{},schedulePush:()=>{},histSave:async()=>{},histWarnCut:()=>{},curId:'not-current',BAK_APP:'bunpitu',liveList:()=>[],newId:()=>crypto.randomUUID(),localPending:false,backupDoc:x=>({id:x.id,title:x.title||'',d:x.d,y:x.y||'',p:x.p||'',n:x.n||{},updatedAt:x.updatedAt})});
- vm.runInContext(iife('g.BackupV1=')+iife('g.AtomicSyncV1=')+"\nconst BAK=BackupV1;\n"+html.match(/^const SYNC_COLLECTION=.+$/m)[0]+'\n'+section('const AS=AtomicSyncV1;','let remoteQueue='),ctx);
+ vm.runInContext(iife('g.BackupV1=')+iife('g.AtomicSyncV1=')+"\nconst BAK=BackupV1;\n"+html.match(/^const SYNC_COLLECTION=.+$/m)[0]+'\n'+section('const RECOVERY_ROUTE_KEY=','async function createFreshWorkspace(')+'\n'+section('const AS=AtomicSyncV1;','let remoteQueue='),ctx);
  const r={id:'shared-id',title:'fixture',d:'body',y:'',p:'',n:{},updatedAt:12,remoteAt:10,rparts:1,deleted:true,dirty:true};recs.set(r.id,r);
  return {ctx,cloud,recs,r,calls,push:()=>ctx.pushOne(recs.get(r.id)),check:()=>assert.equal(JSON.stringify([cloud.get(other),cloud.get(other+'/parts/0')]),otherBefore)};
 }
@@ -37,3 +41,12 @@ for(const opts of [{revision:11},{child:'different'}])test('changed Bunpitu is r
 test('failed precondition keeps pending local deletion and both apps',async()=>{const f=fixture({rejectCommit:true});await assert.rejects(f.push(),/再確認/);assert.equal(f.recs.get('shared-id').deleted,true);assert.equal(f.cloud.get(target).fields.deleted.booleanValue,false);f.check()});
 test('read error leaves both apps and pending local deletion intact',async()=>{const f=fixture({failRead:true});await assert.rejects(f.push(),/同期先の操作に失敗/);assert.equal(f.recs.get('shared-id').deleted,true);f.check()});
 test('actual normal save uses exactly the same collection, and updates parts atomically',async()=>{const f=fixture();const AS=f.ctx.AtomicSyncV1,s=f.ctx.syncSession();const before=await AS.read(s,'shared-id','parts');Object.assign(f.r,{deleted:false,d:'new',syncFP:before.fp});await f.push();assert.equal(f.cloud.get(target+'/parts/0').fields.text.stringValue,'new');assert.equal(f.recs.get('shared-id').dirty,false);assert.equal(f.cloud.get(target).fields.deleted.booleanValue,false);f.check()});
+
+test('normal and recovery workspaces have separate sync confirmation keys',()=>{
+ const route={v:1,id:'01234567-89ab-cdef-0123-456789abcdef',uid:'test',project:'fixture'};
+ const normal=fixture(),recovery=fixture({recoveryRoute:route});
+ assert.equal(vm.runInContext('SYNC_STAMP_KEY',normal.ctx),'sync-confirmed-v1-Bunpitu');
+ assert.equal(vm.runInContext('SYNC_STAMP_KEY',recovery.ctx),'sync-confirmed-v1-Bunpitu-recovery-'+route.id);
+ assert.equal(vm.runInContext("workspaceName('bunpitu-docs')",normal.ctx),'bunpitu-docs');
+ assert.equal(vm.runInContext("workspaceName('bunpitu-docs')",recovery.ctx),'bunpitu-docs-recovery-'+route.id);
+});
