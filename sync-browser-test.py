@@ -220,6 +220,9 @@ with sync_playwright() as p:
                 root.wait_for(state='visible')
                 names=root.locator('.msub .mlb').all_text_contents()
                 assert_toolbar_width(root,vw,vh)
+                anchor=btn.bounding_box(); bounds=root.bounding_box()
+                assert abs(bounds['y']-(anchor['y']+anchor['height']+4))<=1,(title,vw,vh,anchor,bounds)
+                assert abs(bounds['x']-max(8,min(anchor['x'],vw-bounds['width']-8)))<=1,(title,vw,vh,anchor,bounds)
                 for name in names:
                     root.get_by_role('menuitem',name=name,exact=True).click()
                     sub=page.locator('#subMenu')
@@ -235,6 +238,29 @@ with sync_playwright() as p:
                 btn.click()
                 root.wait_for(state='hidden')
         page.set_viewport_size(original_view)
+        man=page.get_by_role('button',name='原稿',exact=True)
+        man.click()
+        root=page.locator('#topMenu')
+        root.wait_for(state='visible')
+        assert not root.get_by_text('本文をコピー',exact=True).count()
+        assert root.get_by_role('menuitem',name='テキストで書き出す',exact=True).is_visible()
+        man.click();root.wait_for(state='hidden')
+        look=page.get_by_role('button',name='書式',exact=True)
+        look.focus();page.keyboard.press('Enter');root.wait_for(state='visible')
+        page.keyboard.press('End');assert root.locator('button:not(:disabled)').last.evaluate('e=>e===document.activeElement')
+        page.keyboard.press('Home');assert root.locator('button:not(:disabled)').first.evaluate('e=>e===document.activeElement')
+        assert not root.get_by_text('行間',exact=True).count() and not root.get_by_text('文庫表示',exact=True).count()
+        assert abs(ev("()=>parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--step'))/parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--cell'))")-1.9)<0.01
+        line=root.get_by_role('menuitemcheckbox',name='行番号',exact=True)
+        assert line.get_attribute('aria-checked')=='false'
+        line.click();assert line.get_attribute('aria-checked')=='true'
+        numbers=page.locator('.lnos:has(.lno)').first.locator('.lno').all_text_contents()
+        assert numbers and [int(n) for n in numbers]==list(range(5,5*len(numbers)+1,5))
+        line.click();assert line.get_attribute('aria-checked')=='false'
+        root.get_by_role('menuitem',name='字詰め',exact=True).click()
+        page.locator('#lookPanel').wait_for(state='visible')
+        page.locator('#lpClose').click();root.wait_for(state='visible')
+        page.keyboard.press('Escape');root.wait_for(state='hidden')
         page.get_by_role('button',name='書式',exact=True).click()
         page.get_by_role('menuitem',name='書体',exact=True).wait_for(state='visible')
         # Actual toolbar and nested menu, using the production click path.
@@ -249,6 +275,7 @@ with sync_playwright() as p:
         menu.wait_for(state='visible')
         assert not page.locator('.common-settings:visible').count()
         assert round(menu.bounding_box()['width'])==276,menu.bounding_box()
+        assert abs(menu.bounding_box()['y']-(gear.bounding_box()['y']+gear.bounding_box()['height']+4))<=1
         assert menu.locator('.wsm-label').all_text_contents()==['配色', 'バックアップ', 'データ管理', '同期', 'ヘルプ']
         assert menu.locator('.wsm-version').inner_text()=='Version 1.60.9'
         assert menu.locator('.wsm-version').evaluate("e=>e===e.parentElement.lastElementChild&&!e.matches('button,[tabindex]')")

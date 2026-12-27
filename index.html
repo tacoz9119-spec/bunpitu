@@ -504,6 +504,9 @@ html.ipad #ta.composing{background:var(--paper);color:var(--ink)}
 .pgroup h3+.chk{margin-top:-4px}   /* 見出しとチェック項目の間を、ボタンのときと同じ見た目の間隔にする */
 .chk input{width:20px;height:20px;accent-color:var(--accent);margin:0}
 html.nopno .pno{display:none}
+.lnos{display:none;position:absolute;inset:0;pointer-events:none;user-select:none}
+html.show-lno .lnos{display:block}
+.lno{position:absolute;right:calc(var(--padx) + var(--c)*var(--step));top:0;width:var(--cell);height:var(--pad);display:flex;align-items:center;justify-content:center;writing-mode:horizontal-tb;color:var(--muted);font:400 clamp(8px,calc(var(--cell)*.48),12px)/1 var(--f-ui);font-variant-numeric:tabular-nums}
 #fbText{width:100%;min-height:40vh;font-family:var(--f-text);font-size:16px;background:var(--desk);color:var(--ink);border:1px solid var(--edge);border-radius:6px;padding:8px;box-sizing:border-box}
 
 #sizeSel button{min-width:64px}
@@ -572,7 +575,6 @@ html.wmedium .ch.hd{font-weight:500;-webkit-text-stroke:.03em currentColor}
 .num{display:flex;align-items:center;gap:8px;font-size:15px}
 .num input{width:72px;box-sizing:border-box;font:inherit;font-size:16px;text-align:right;color:var(--ink);background:var(--paper);border:1px solid var(--edge);border-radius:6px;padding:7px 8px;font-variant-numeric:tabular-nums}
 .num input:focus{outline:2px solid var(--accent);outline-offset:0}
-#lhSel button[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:var(--paper)}
 #tabNotes{gap:10px;padding-bottom:8px}
 #tabPeople{gap:10px;padding-bottom:8px}
 .clink{margin-left:8px;font-weight:400;letter-spacing:0;color:var(--muted)}
@@ -631,12 +633,6 @@ html.ipad.composing #ta{caret-color:var(--caret)}
    iPad（ホーム画面のアプリ・Safari）の帯は、これまでどおり */
 html:not(.ipad) .bar{padding-block:7px}
 
-/* 文庫表示：ページを見開き（右に若い番号、左に次の番号）で並べ、左パネルは隠す */
-html.bunko #outline{display:none}
-html.bunko #sheets{flex-direction:row-reverse;flex-wrap:wrap;align-items:flex-start;justify-content:flex-start;column-gap:0;row-gap:var(--gap,16px);width:var(--spreadw);margin-inline:auto}
-html.bunko .pno{top:var(--pnotop)}
-html.bunko .page:nth-child(odd){background-image:linear-gradient(to right,rgba(0,0,0,.06),rgba(0,0,0,0) 7%)}
-html.bunko .page:nth-child(even){background-image:linear-gradient(to left,rgba(0,0,0,.06),rgba(0,0,0,0) 7%)}
 #lookPanel .nrow:has(input:disabled){opacity:.45}
 /* ---------- ウェブアプリ版：同期のログインと、同期の確認中の表示（Hongaki と同じ） ---------- */
 .sybox{display:flex;flex-direction:column;gap:8px}
@@ -786,7 +782,7 @@ button.lnk,.panel button.lnk{min-height:0;padding:0;border:0;border-radius:0;bac
 #title:hover{border-bottom-color:var(--edge)}
 #title:focus{border-bottom-color:var(--rule)}
 /* 同期の状態：右端の表示（換算・字数）の右に、6pxあけて雲の記号で示す（同期済み・同期中・同期なし・エラー）。マウスを載せると文字で説明が出る。
-   右端には、枚数・字数の1行を残す（選んでいるときと文庫表示のときだけ、2行目に「選択中」「文庫◯ページ」を出す）。iPadのホーム画面のアプリは、これまでどおり画面の最上部に文字で出す */
+   右端には、枚数・字数の1行を残す（選んでいるときだけ、2行目に「選択中」を出す）。iPadのホーム画面のアプリは、これまでどおり画面の最上部に文字で出す */
 #syncMark{grid-column:2;grid-row:1;display:inline-flex;align-items:center;justify-content:center;width:18px;height:28px;color:var(--muted);cursor:default}   /* 右端の表示の右に6pxあけて置く（Version 1.23） */
 #syncMark svg{width:18px;height:18px}
 #syncMark .m{display:none}
@@ -794,11 +790,11 @@ button.lnk,.panel button.lnk{min-height:0;padding:0;border:0;border-radius:0;bac
 #syncMark[data-st="err"]{color:var(--accent)}
 html:not(.ipadapp) #sSave{display:none}
 #sLine2>span:not([hidden])~span:not([hidden])::before{content:"・"}
-html:not(.ipadapp) #sLine2:not(:has(>#sSel:not([hidden]),>#sBk:not([hidden]))){display:none}
+html:not(.ipadapp) #sLine2:not(:has(>#sSel:not([hidden]))){display:none}
 /* 右端の表示：1行目（換算・字数）と2行目（選択中・文庫）を左の列に、雲の記号を右の列に並べる */
 html:not(.ipadapp) .stats{display:grid;grid-template-columns:auto auto;column-gap:6px;row-gap:2px;align-items:center;align-content:center;justify-items:end}
 .stats>span:not(#syncMark){grid-column:1}
-html:not(.ipadapp) .stats:has(#sSel:not([hidden]),#sBk:not([hidden])) #syncMark{grid-row:1 / span 2}   /* 2行目があるときは、2行の中央に置く */
+html:not(.ipadapp) .stats:has(#sSel:not([hidden])) #syncMark{grid-row:1 / span 2}   /* 2行目があるときは、2行の中央に置く */
 /* 幅の狭い画面：道具の帯が1行に収まるよう、題名の欄を少し狭める */
 @media (max-width:1240px){ html:not(.ipadapp) #title{flex-basis:15vw} .tools .sep{margin:0 3px} }
 @media (max-width:1100px){ html:not(.ipadapp) #title{flex-basis:8vw;min-width:72px} .tools{padding:4px 0} }
@@ -948,7 +944,7 @@ html.ipad #docList.dlist button,html.ipad #histList.dlist button[data-k],html.ip
 html.ipadapp #sSave{display:none}
 html.ipadapp #tiRight{display:flex;justify-content:flex-end;align-items:center;gap:12px;white-space:nowrap}
 html.ipadapp #tiRight>span{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis}
-html.ipadapp #sLine2:not(:has(>#sSel:not([hidden]),>#sBk:not([hidden]))){display:none}
+html.ipadapp #sLine2:not(:has(>#sSel:not([hidden]))){display:none}
 html.ipadapp .stats{display:flex;flex-direction:row;align-items:center;justify-content:flex-end}
 html.ipadapp #syncMark{display:inline-flex}
 
@@ -1040,7 +1036,6 @@ body{background:var(--bar)}
 .page{background:transparent;box-shadow:none}
 #sheets{background-image:linear-gradient(to bottom,transparent calc(var(--pageh) + var(--gap,16px)/2 - .5px),var(--edge) calc(var(--pageh) + var(--gap,16px)/2 - .5px),var(--edge) calc(var(--pageh) + var(--gap,16px)/2 + .5px),transparent calc(var(--pageh) + var(--gap,16px)/2 + .5px));
   background-size:var(--pagew) calc(var(--pageh) + var(--gap,16px));background-repeat:repeat-y;background-position:center top}
-html.bunko #sheets{background-size:var(--spreadw) calc(var(--pageh) + var(--gap,16px))}   /* 文庫表示：見開きと見開きのあいだに */
 /* 左パネル：右端の線は、上下を16pxずつあけた縦線に（Writer の #side::after と同じ） */
 #outline{border-right:0}
 #outline::after{content:"";position:absolute;top:16px;bottom:16px;right:0;width:1px;background:var(--hair);pointer-events:none}
@@ -1198,6 +1193,34 @@ html.ipad #olList .grip{opacity:.7}
 </style>
 <script>
 /* Writing apps: common settings dropdown, independent from app data and sync logic. */
+/* writing-ui-v1:begin */
+/* Shared toolbar root positioning: align to the button, not the menu contents. */
+function placeWritingToolbarRoot(menu,anchor){
+  const r=anchor.getBoundingClientRect(),w=document.documentElement.clientWidth||window.innerWidth,h=window.innerHeight;
+  const top=Math.max(8,Math.min(r.bottom+4,h-40));
+  menu.style.maxHeight=Math.max(0,h-top-8)+'px';
+  menu.style.top=top+'px';
+  const width=menu.getBoundingClientRect().width;
+  menu.style.left=Math.max(8,Math.min(r.left,w-width-8))+'px';
+}
+/* Keyboard navigation of the root and child menus uses the same rules in all apps. */
+function writingToolbarMenuKey(e,root,sub,actions){
+  if(e.defaultPrevented||e.isComposing||!root)return false;
+  const inSub=!!sub&&!sub.hidden,active=document.activeElement;
+  const stop=()=>{e.preventDefault();e.stopImmediatePropagation()};
+  if(e.key==='Escape'||e.key==='ArrowLeft'&&inSub){stop();if(inSub)actions.back();else actions.close(true);return true}
+  if(e.key==='ArrowRight'&&!inSub&&root.contains(active)&&active.getAttribute('aria-haspopup')==='menu'){stop();actions.open(active);return true}
+  if(['ArrowDown','ArrowUp','Home','End'].includes(e.key)){
+    const buttons=[...(inSub?sub:root).querySelectorAll('button:not(:disabled)')];
+    if(!buttons.length)return false;
+    stop();let i=buttons.indexOf(active);
+    if(i<0)i=e.key==='ArrowUp'?0:-1;
+    const n=e.key==='Home'?0:e.key==='End'?buttons.length-1:(i+(e.key==='ArrowDown'?1:-1)+buttons.length)%buttons.length;
+    buttons[n].focus({preventScroll:true});return true;
+  }
+  if(e.key==='Tab'){actions.close(false);return true}
+  return false;
+}
 function createWritingSettingsMenu(o){
   const root=document.createElement('div'),sub=document.createElement('div');
   root.id='writingSettingsMenu';sub.id='writingSettingsSubmenu';
@@ -1219,7 +1242,7 @@ function createWritingSettingsMenu(o){
     el.style.left=Math.max(8,Math.min(x,w-r.width-8))+'px';
     el.style.top=Math.max(8,Math.min(y,h-r.height-8))+'px';
   }
-  function placeRoot(){const a=getAnchor();if(!a||!a.isConnected)return close();const r=a.getBoundingClientRect();place(root,r.left,r.bottom+4)}
+  function placeRoot(){const a=getAnchor();if(!a||!a.isConnected)return close();placeWritingToolbarRoot(root,a)}
   function focusFirst(el){el.querySelector('button:not(:disabled)')?.focus({preventScroll:true})}
   function row(item,el){
     if(item.sep){const d=document.createElement('div');d.className='wsm-separator';d.setAttribute('role','separator');el.append(d);return}
@@ -1228,10 +1251,10 @@ function createWritingSettingsMenu(o){
     if(item.radio)b.setAttribute('aria-checked',String(!!item.checked));
     if(item.children){b.setAttribute('aria-haspopup','menu');b.setAttribute('aria-expanded','false')}
     b.disabled=!!item.disabled;
-    const mark=document.createElement('span');mark.className='wsm-check';mark.setAttribute('aria-hidden','true');mark.textContent=item.checked?'✓':'';
+    const mark=document.createElement('span');mark.className='wsm-check';mark.setAttribute('aria-hidden','true');mark.textContent=item.back?'‹':item.checked?'✓':'';
     const label=document.createElement('span');label.className='wsm-label';label.textContent=item.label;
     b.append(mark,label);
-    if(item.children){const a=document.createElement('span');a.className='wsm-arrow';a.setAttribute('aria-hidden','true');a.textContent='▸';b.append(a)}
+    if(item.children){const a=document.createElement('span');a.className='wsm-arrow';a.setAttribute('aria-hidden','true');a.innerHTML='<svg viewBox="0 0 8 10" width="7" height="9" aria-hidden="true"><path d="M1 .5 7 5 1 9.5z" fill="currentColor"/></svg>';b.append(a)}
     b.addEventListener('click',e=>{
       setKeyboard(e.detail===0);
       if(locked()){close();return}
@@ -1304,10 +1327,97 @@ function createWritingSettingsMenu(o){
   window.addEventListener('scroll',e=>{if(isOpen()&&!root.contains(e.target)&&!sub.contains(e.target))close()},true);
   return {open,toggle,close,back};
 }
+/* writing-ui-v1:end */
 </script>
+<style id="writing-ui-v1-style">
+/* Writing UI v1. Common controls only; application-specific editor geometry is intentionally separate. */
+:root{
+  --wu-font:-apple-system,BlinkMacSystemFont,"Hiragino Sans",sans-serif;
+  --wu-surface:var(--paper,var(--surface,Canvas));
+  --wu-text:var(--ink,var(--fg,CanvasText));
+  --wu-muted:var(--muted,GrayText);
+  --wu-hair:var(--hair,var(--edge,#E6E9E9));
+  --wu-hover:#ECEFEF;--wu-danger:#B3261E;--wu-overlay:rgba(29,34,36,.45);
+  --wu-row:32px;--wu-icon-hit:32px;--wu-radius:8px;
+}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--wu-hover:#232A2C;--wu-danger:#F2B8B5;--wu-overlay:rgba(0,0,0,.6)}}
+:root[data-theme="dark"]{--wu-hover:#232A2C;--wu-danger:#F2B8B5;--wu-overlay:rgba(0,0,0,.6)}
+@media(pointer:coarse){:root{--wu-row:44px;--wu-icon-hit:44px}}
+/* Equal toolbar hit regions on each device class; the actual icon remains 16px. */
+:root :is(#bSet,#bDocs,#bMore,#bMan,#bDoc,#bLook,button[data-act="open-settings"]){
+  width:var(--wu-icon-hit);height:var(--wu-icon-hit);min-width:var(--wu-icon-hit);min-height:var(--wu-icon-hit);
+  flex:0 0 var(--wu-icon-hit);color:var(--wu-text);padding:0;box-sizing:border-box;border-radius:4px
+}
+:root :is(#bSet,#bDocs,#bMore,#bMan,#bDoc,#bLook,button[data-act="open-settings"]) svg{width:16px;height:16px}
+:root :is(#bSet,#bDocs,#bMore,#bMan,#bDoc,#bLook,button[data-act="open-settings"])[aria-expanded="true"]{background:var(--wu-hover)}
+/* Toolbar menus: same rows, mark columns, typography and interaction colours. */
+:root :is(.writing-settings-menu,#topMenu,#subMenu,#menus .menu.toolbar-menu){font:400 14px/1.4 var(--wu-font)}
+:root :is(.writing-settings-menu .wsm-item,#topMenu .mrow,#subMenu .mrow,#menus .menu.toolbar-menu .mi){
+  min-height:var(--wu-row);height:auto;flex:0 0 auto;padding:5px 14px 5px 8px;font:inherit;box-sizing:border-box;
+  color:inherit;border:0;border-radius:0;background:transparent;text-align:left
+}
+:root :is(.writing-settings-menu .wsm-item,#topMenu .mrow,#subMenu .mrow,#menus .menu.toolbar-menu .mi):is(:hover:not(:disabled),[aria-expanded="true"],.open){background:var(--wu-hover)}
+:root :is(.writing-settings-menu .wsm-item,#topMenu .mrow,#subMenu .mrow,#menus .menu.toolbar-menu .mi):disabled{opacity:.5;cursor:default}
+:root :is(#topMenu .mrow,#subMenu .mrow,#menus .menu.toolbar-menu .mi).danger{color:var(--wu-danger)}
+:root :is(.writing-settings-menu .wsm-check,#topMenu .mck,#subMenu .mck,#menus .menu.toolbar-menu .mck){flex:0 0 24px;text-align:center;font-size:13px}
+:root :is(.writing-settings-menu .wsm-arrow,#topMenu .marr,#subMenu .marr,#menus .menu.toolbar-menu .marr){flex:none;width:7px;height:9px;display:block;margin-left:20px;color:var(--wu-muted)}
+/* A pointer click never paints a focus rectangle; the keyboard keeps a visible focus indicator. */
+:root :is(#topMenu .mrow,#subMenu .mrow,#menus .menu.toolbar-menu .mi):focus:not(:focus-visible){outline:none}
+:root :is(#topMenu .mrow,#subMenu .mrow,#menus .menu.toolbar-menu .mi):focus-visible{outline:2px solid currentColor;outline-offset:-2px}
+/* Common overlay shell. Keep the application's own content width rules, including wide help. */
+:root :is(.ov,.overlay,.scrim,#scrim):has(>.sheet,>.modal,>.panel,>.dlg){background:var(--wu-overlay)}
+:root :is(.ov,.overlay,.scrim,#scrim):has(>.common-settings,>.writing-history-panel,>.sheet:has(>.common-help-table),>.modal:has(>.common-help-table),>.panel:has(>.common-help-table),>.dlg:has(>.common-help-table)){
+  padding-top:calc(24px + env(safe-area-inset-top,0px));padding-inline:16px;padding-bottom:24px
+}
+:root :is(.sheet.panel,.modal.settings,.panel,.dlg).common-settings{
+  --cm-row-height:var(--wu-row);--cm-row-pad:8px;--cm-hover:var(--wu-hover);--cm-danger:var(--wu-danger);
+  gap:12px;padding:20px;border-radius:var(--wu-radius);font:400 14px/1.5 var(--wu-font)
+}
+:root .common-settings :is(.cm-box,.cm-box>.cm-row,.plist.cm-box>.prow.cm-row){border:0}
+:root .common-settings :is(.cm-box>.cm-row,.plist.cm-box>.prow.cm-row){min-height:var(--wu-row);padding:5px 8px;gap:8px}
+:root .common-settings :is(#settings-now,#sync-now){border-top:1px solid var(--wu-hair);margin-top:6px;padding-top:8px}
+:root .common-settings .cm-row:has(:is(#settings-last,#sync-last)){color:var(--wu-muted);font-size:12px}
+:root .common-settings .cm-row:has(:is(#settings-last,#sync-last)) :is(.cm-label,.lt){color:var(--wu-muted);font-size:12px}
+:root .common-settings .cm-note{font:400 12px/1.6 var(--wu-font);margin:10px 0 0;color:var(--wu-muted)}
+:root .common-settings :is(h2,#m-title){font:700 18px/1.4 var(--wu-font)}
+:root .common-settings :is(.x,.xbtn,.xclose,.m-close){width:32px;height:32px;min-width:32px;min-height:32px;padding:0;border:0;background:transparent;color:var(--wu-muted)}
+/* Common text input baseline, with iPhone Safari's anti-zoom exception retained. */
+:root .common-settings :is(input:not([type=checkbox],[type=radio],[type=file],[type=range],[type=button]),textarea,select){font-size:14px}
+@media(pointer:coarse) and (max-width:700px),(pointer:coarse) and (max-height:500px){
+  :root .common-settings :is(input:not([type=checkbox],[type=radio],[type=file],[type=range],[type=button]),textarea,select){font-size:16px!important}
+}
+/* Trash and previous versions use an identical dialog shell and content hierarchy. */
+:root :is(.history-v2-dialog,.sheet.writing-history-panel){
+  box-sizing:border-box;width:min(680px,100%);max-width:680px;max-height:calc(100dvh - 48px - env(safe-area-inset-top,0px));overflow-y:auto;
+  border:0;border-radius:var(--wu-radius);padding:20px;background:var(--wu-surface);color:var(--wu-text);
+  font:400 14px/1.5 var(--wu-font);box-shadow:0 18px 48px rgba(0,0,0,.16);outline:none
+}
+:root :is(.history-v2-dialog[open],.sheet.writing-history-panel){display:flex;flex-direction:column;gap:0}
+:root :is(.history-v2-dialog,.sheet.writing-history-panel)>*{flex-shrink:0}
+:root .history-v2-dialog{width:min(680px,calc(100vw - 32px));position:fixed;inset:calc(24px + env(safe-area-inset-top,0px)) 0 auto;margin:0 auto}
+:root .history-v2-dialog::backdrop{background:var(--wu-overlay)}
+:root :is(.history-v2-dialog,.writing-history-panel) :is(header,.shead){display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 12px}
+:root :is(.history-v2-dialog,.writing-history-panel) h2{font:700 18px/1.4 var(--wu-font);margin:0}
+:root :is(.history-v2-dialog,.writing-history-panel) h3{font:600 14px/1.5 var(--wu-font);margin:0;overflow-wrap:anywhere}
+:root :is(.history-v2-dialog,.writing-history-panel) p{font:400 12px/1.6 var(--wu-font);color:var(--wu-muted);margin:4px 0 10px;overflow-wrap:anywhere}
+:root :is(.history-v2-dialog,.writing-history-panel) section{padding:12px 0;border:0;border-top:1px solid var(--wu-hair);background:transparent}
+:root :is(.history-v2-dialog,.writing-history-panel) .history-v2-actions{display:flex;justify-content:flex-end;align-items:center;gap:8px;flex-wrap:wrap;margin:4px 0 0}
+:root :is(.history-v2-dialog,.writing-history-panel) button{font:400 14px/1.4 var(--wu-font);min-height:var(--wu-row);color:var(--wu-text);background:transparent;border:0;border-radius:4px;padding:4px 8px;cursor:pointer}
+:root :is(.history-v2-dialog,.writing-history-panel) button:hover:not(:disabled){background:var(--wu-hover)}
+:root :is(.history-v2-dialog,.writing-history-panel) button:focus:not(:focus-visible){outline:none}
+:root :is(.history-v2-dialog,.writing-history-panel) button:focus-visible{outline:2px solid currentColor;outline-offset:-2px}
+:root :is(.history-v2-dialog,.writing-history-panel) button:disabled{opacity:.5;cursor:default}
+:root :is(.history-v2-dialog,.writing-history-panel) :is(.history-close,.xbtn){
+  display:flex;align-items:center;justify-content:center;width:32px;min-width:32px;height:32px;min-height:32px;padding:0;
+  font-size:20px;line-height:1;color:var(--wu-muted);border:0;background:transparent
+}
+:root :is(.history-v2-dialog,.writing-history-panel) :is(.history-close,.xbtn) svg{width:16px;height:16px}
+:root :is(.history-v2-dialog,.writing-history-panel) button.writing-danger{color:var(--wu-danger)}
+:root :is(.history-v2-dialog,.writing-history-panel) .history-v2-preview{font-size:14px;color:var(--wu-text)}
+</style>
 </head>
 <body>
-<script>try{ const t=localStorage.getItem('bunpitu-theme'); if(t==='light'||t==='dark') document.documentElement.setAttribute('data-theme',t); if(localStorage.getItem('bunpitu-font')==='gothic') document.documentElement.classList.add('gothic'); if(localStorage.getItem('bunpitu-weight')==='regular') document.documentElement.classList.add('wregular'); if(localStorage.getItem('bunpitu-weight')==='medium') document.documentElement.classList.add('wmedium'); localStorage.removeItem('bunpitu-focus'); if(localStorage.getItem('bunpitu-bunko')==='1') document.documentElement.classList.add('bunko'); }catch(e){}</script>
+<script>try{ const t=localStorage.getItem('bunpitu-theme'); if(t==='light'||t==='dark') document.documentElement.setAttribute('data-theme',t); if(localStorage.getItem('bunpitu-font')==='gothic') document.documentElement.classList.add('gothic'); if(localStorage.getItem('bunpitu-weight')==='regular') document.documentElement.classList.add('wregular'); if(localStorage.getItem('bunpitu-weight')==='medium') document.documentElement.classList.add('wmedium'); localStorage.removeItem('bunpitu-focus'); }catch(e){}</script>
 
 <header class="bar">
   <input id="title" type="text" placeholder="題名（未設定）" autocomplete="off" spellcheck="false" aria-label="題名">
@@ -1336,7 +1446,7 @@ function createWritingSettingsMenu(o){
   <div id="topInfo"><span id="tiLeft"></span><span id="tiScene"></span><span id="tiRight"></span></div>
   <div class="stats" aria-live="polite">
     <span>換算<b id="sMai">0</b>枚・<b id="sNet">0</b>文字</span>
-    <span id="sLine2"><span id="sSel" hidden>選択中 <b id="sSelNet">0</b>文字</span><span id="sBk" hidden>文庫<b id="sBkN">0</b>ページ</span><span id="sSave">接続中…</span></span>
+    <span id="sLine2"><span id="sSel" hidden>選択中 <b id="sSelNet">0</b>文字</span><span id="sSave">接続中…</span></span>
     <span id="syncMark" role="status" data-st="busy" aria-label="接続中…" title="接続中…"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 18.5h10.5a4 4 0 0 0 .4-7.98A6 6 0 0 0 6.3 9.6 4.5 4.5 0 0 0 7 18.5z"/><path class="m m-done" d="M9.5 14.2l1.8 1.8 3.4-3.6"/><path class="m m-busy" d="M9.3 14.6h.01M12 14.6h.01M14.7 14.6h.01" stroke-width="2.4"/><path class="m m-off" d="M3.5 3.5l17 17"/><path class="m m-err" d="M12 11.3v2.6M12 16.4h.01" stroke-width="2.2"/></svg></span>
   </div>
 </header>
@@ -1433,7 +1543,7 @@ function createWritingSettingsMenu(o){
         </div>
         <div class="small aux err" id="syMsg" role="status"></div>
       </div><p class="cm-note" id="settings-signedout" hidden></p><div id="settings-active" hidden><div class="cm-box"><div class="cm-row"><span class="cm-label" id="settings-email"></span><span class="cm-value" id="settings-status" role="status"></span></div>
-<div class="cm-row"><span class="cm-label">最終同期確認（この端末）</span><span class="cm-value" id="settings-last"></span></div>
+<div class="cm-row"><span class="cm-label">最終同期確認（端末）</span><span class="cm-value" id="settings-last"></span></div>
 <div class="cm-row" hidden><span class="cm-label">送信未確認</span><span class="cm-value" id="settings-pending"></span></div>
 <div class="cm-row" hidden><span class="cm-label">受信エラー</span><span class="cm-value" id="settings-receive"></span></div><button type="button" class="cm-row" id="settings-now">今すぐ同期</button><button type="button" class="cm-row cm-danger" id="settings-logout">ログアウト</button></div><p class="cm-note" id="settings-scope">同期対象：原稿<br>端末のみ：履歴・ゴミ箱</p></div>
     </div><div class="cm-box cm-help" id="settings-help"><button type="button" class="cm-row" id="settings-help-open">ヘルプ<svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 4.5l5.5 5.5L8 15.5"/></svg></button></div><p class="cm-note" id="settings-version">Version 1.60.9</p>
@@ -1487,8 +1597,7 @@ function createWritingSettingsMenu(o){
       <tr><th scope="row">校正</th><td>校正タブで記号・空白・ルビ・傍点・字下げの誤りを確認。本文に波線を表示</td></tr>
       <tr><th scope="row">ルビの一覧</th><td>検索タブでルビを一覧表示。親文字ごとに読みの違いを確認</td></tr>
       <tr><th scope="row">文字数</th><td>右上に文字数・原稿用紙換算枚数（20字×20行）を表示。改行・ルビの読み等は除外</td></tr>
-      <tr><th scope="row">書式</th><td>書式アイコンから字詰め・行間・書体などを設定。配色は設定から変更</td></tr>
-      <tr><th scope="row">文庫表示</th><td>書式アイコンから文庫本の見開き表示に切り替え</td></tr>
+      <tr><th scope="row">書式</th><td>書式アイコンから字詰め・書体・ページ番号・行番号などを設定。配色は設定から変更</td></tr>
       <tr><th scope="row">表紙・登場人物表・あらすじ</th><td>書式アイコンから追加。本文の文字数には含めない</td></tr>
       <tr><th scope="row">読み込み・書き出し</th><td>原稿メニューでテキストの読み込み・書き出し、PDF（A4横）、本文コピー</td></tr>
       <tr><th scope="row">保存・同期</th><td id="saveRow">端末に自動保存。ログイン中は原稿を同期。履歴・ゴミ箱は端末のみ</td></tr>
@@ -1514,7 +1623,6 @@ function createWritingSettingsMenu(o){
   <button id="syLogout" type="button">ログアウト</button>
   <button id="pTxt" type="button">テキストで書き出す</button>
   <button id="pPdf" type="button">PDFで書き出す</button>
-  <button id="pCopy" type="button">本文をコピー</button>
   <button id="pHist" type="button">以前の版</button>
   <button id="pDelete" type="button">この原稿を削除</button>
   <span id="pDelConfirm" hidden></span>
@@ -1522,12 +1630,9 @@ function createWritingSettingsMenu(o){
   <input type="checkbox" id="pCast">
   <input type="checkbox" id="pSyn">
   <input type="checkbox" id="pPno" checked>
-  <input type="checkbox" id="pBunko">
-  <div id="lhSel"><button type="button" data-lh="1.6" aria-pressed="false">狭め</button><button type="button" data-lh="1.75" aria-pressed="false">標準</button><button type="button" data-lh="1.9" aria-pressed="false">広め</button></div>
+  <input type="checkbox" id="pLno">
   <div id="fontSel"><button type="button" data-font="mincho" aria-pressed="false">明朝体</button><button type="button" data-font="gothic" aria-pressed="false">ゴシック体</button></div>
   <div id="weightSel"><button type="button" data-weight="light" aria-pressed="false">細め</button><button type="button" data-weight="regular" aria-pressed="false">標準</button><button type="button" data-weight="medium" aria-pressed="false">太め</button></div>
-  <div id="bkSel"><button type="button" data-bk="38x16" aria-pressed="false">38字×16行</button><button type="button" data-bk="39x17" aria-pressed="false">39字×17行</button><button type="button" data-bk="40x17" aria-pressed="false">40字×17行</button></div>
-  <div id="bkNote"></div>
 
 </div>
 <div id="topMenu" class="mm" role="menu" hidden></div>
@@ -1598,11 +1703,6 @@ function createWritingSettingsMenu(o){
 <input type="file" id="fileIn" accept=".txt,text/plain" hidden>
 <input type="file" id="jsonIn" accept=".zip,.json,application/zip,application/json" hidden>
 
-<div class="scrim" id="fallback" hidden><div class="panel">
-  <div class="note">自動コピーできませんでした。下のテキストを選択してコピーしてください。</div>
-  <textarea id="fbText" readonly></textarea>
-  <div class="pbtns"><button id="fbClose" type="button">閉じる</button></div>
-</div></div>
 <div id="ctxMenu" role="menu" hidden>
   <button type="button" role="menuitem" data-act="cut">カット</button>
   <button type="button" role="menuitem" data-act="copy">コピー</button>
@@ -1711,7 +1811,7 @@ function make(o){
  function el(tag,text){const x=document.createElement(tag);if(text!=null)x.textContent=text;return x}
  function button(label,fn){const b=el('button',label);b.type='button';b.addEventListener('click',async()=>{if(b.disabled)return;b.disabled=true;try{await fn()}catch(e){err(e)}finally{b.disabled=false}});return b}
  function close(){if(ui){try{ui.close()}catch(e){}ui.remove();ui=null}}
- function dialog(title){close();const d=el('dialog');d.className='history-v2-dialog';const head=el('header'),h=el('h2',title),x=button('閉じる',close);head.append(h,x);d.append(head);d.addEventListener('cancel',close);document.body.append(d);d.showModal();ui=d;return d}
+ function dialog(title){close();const d=el('dialog');d.className='history-v2-dialog';const head=el('header'),h=el('h2',title),x=button('閉じる',close);d.setAttribute('aria-label',title);d.setAttribute('contenteditable','false');d.spellcheck=false;d.tabIndex=-1;x.className='history-close';x.setAttribute('aria-label','閉じる');x.title='閉じる';x.innerHTML='<svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M3.5 3.5l9 9M12.5 3.5l-9 9" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" fill="none"/></svg>';head.append(h,x);d.append(head);d.addEventListener('cancel',close);document.body.append(d);d.showModal();d.focus({preventScroll:true});ui=d;return d}
  function section(d,head,detail){const s=el('section');s.append(el('h3',head));if(detail)s.append(el('p',detail));d.append(s);return s}
  function promptName(value=''){const n=prompt('固定版の名前',value);if(n===null)return null;const x=n.trim();if(!x||x.length>100)throw Error('1〜100文字の名前を指定してください。');return x}
  async function showHistory(id){
@@ -1730,11 +1830,11 @@ function make(o){
   }
  }
  async function showTrash(unknown=false){
-  const ts=await trash(),all=await rows(),d=dialog('ゴミ箱');d.append(el('p','この端末に保存。保管期間は原則30日間。'));
+  const ts=await trash(),all=unknown?await rows():[],d=dialog('ゴミ箱');d.append(el('p','この端末に保存。保管期間は原則30日間。'));
   if(!clockOK()){d.append(el('p','端末時刻に不確実な変化があるため、期限による自動整理を停止しています。'),button('端末の時刻を確認する',async()=>{if(confirm('端末時刻：'+new Date().toLocaleString()+'\n正しい時刻であることを確認しますか？')){clockStart=Date.now();mono=performance.now();writeClock(false);await showTrash()}}))}
   if(!ts.length)d.append(el('p','ゴミ箱は空です。'));
   for(const t of ts){let rem=Math.max(0,Math.ceil((expired(t)-Date.now())/DAY)),group=section(d,o.label(t.body)||'無題',new Date(t.deletedAt).toLocaleString('ja-JP')+'・残り'+rem+'日'+(o.active(t.doc)?'（現行の文書もあります）':'')+(o.pending(t.doc)?'（同期待ち）':''));
-   const acts=el('div');acts.className='history-v2-actions';acts.append(button('復元',()=>restore(t.key)),button('完全削除',async()=>{if(confirm('完全削除しますか？ 関連する固定版・通常履歴も削除対象になります。'))await purge(t.key)}));group.append(acts)
+   const acts=el('div');acts.className='history-v2-actions';const remove=button('完全削除',async()=>{if(confirm('完全削除しますか？ 関連する固定版・通常履歴も削除対象になります。'))await purge(t.key)});remove.className='writing-danger';acts.append(button('復元',()=>restore(t.key)),remove);group.append(acts)
   }
   const dead=new Map();for(const r of all)if(!o.active(r.doc)&&!ts.some(t=>t.doc===r.doc)&&!o.pending(r.doc)&&!dead.has(r.doc))dead.set(r.doc,r);
   const old=[...dead.values()];if(old.length){const g=section(d,'旧方式の削除履歴','削除日時と最新状態は確認できません。別文書としてのみ作り直します。');if(old.some(r=>!r.owner&&owner()!=='local')&&!unknown)g.append(button('所有者未確認の旧履歴を確認',()=>{if(confirm('ご自身の旧履歴である場合のみ表示してください。'))return showTrash(true)}));for(const r of old.filter(x=>unknown||x.owner||owner()==='local'))g.append(button((r.title||'無題')+'　'+new Date(r.at).toLocaleDateString('ja-JP'),async()=>{if(confirm('旧履歴から別の文書を作り直しますか？')){await lock(()=>o.restoreVersion(r,true));close()}}))}
@@ -1909,21 +2009,13 @@ let notes={}, notesFor=null, pplFor=null;
 const pages=[];
 
 /* この端末の字詰め（1行の字数・1ページの行数）と行間。1ページの行数が0なら、画面の幅に入るだけの行数にする */
-let ROWS=34, PER_SET=0, PER=20, LH=1.75;
-/* 文庫表示：文庫本の字詰め（1行の字数×1ページの行数）で、ページを見開きに並べる。この端末に記憶する。
-   ROWS は画面で使う1行の字数（文庫表示のあいだは文庫の字数）、ROWS_U は「字詰め」欄で決めた字数 */
-const BK_FMT={'38x16':[38,16],'39x17':[39,17],'40x17':[40,17]};
-let ROWS_U=34, BUNKO=false, BK='38x16';
+let ROWS=34, PER_SET=0, PER=20;
+const LH=1.9; // 行間は広めに固定
 try{
   const sm=Math.min(screen.width||0,screen.height||0);
   const r=parseInt(localStorage.getItem('bunpitu-rows'),10); ROWS=r>=10&&r<=60?r:(sm&&sm<900?30:34);
   const p=parseInt(localStorage.getItem('bunpitu-per'),10); PER_SET=p>=4&&p<=60?p:0;
-  const h=parseFloat(localStorage.getItem('bunpitu-lh')); if(h===1.6||h===1.75||h===1.9) LH=h;
-  BUNKO=localStorage.getItem('bunpitu-bunko')==='1';
-  const b=localStorage.getItem('bunpitu-bunkofmt'); if(BK_FMT[b]) BK=b;
 }catch(e){}
-ROWS_U=ROWS; if(BUNKO) ROWS=BK_FMT[BK][0];
-const SPREAD=()=>BUNKO?2:1;   /* 1段に並べるページの数（文庫表示は見開きで2ページ） */
 
 /* ---------- 書式の判定・テキスト変換 ---------- */
 const detect=line=>HEADRE.test(line)?'head':'body';
@@ -2743,7 +2835,6 @@ function resize(){
   const pageW=sheets.clientWidth;
   const eb=document.getElementById('edgeBand'), barH=Math.max(document.querySelector('.bar').offsetHeight,eb&&getComputedStyle(eb).display!=='none'?eb.offsetHeight:0);
   root.style.setProperty('--barh',barH+'px');
-  if(BUNKO){ resizeBunko(barH); return; }
   const pageH=Math.max(200,viewH()-barH-GAP*2);
   let cell=pageH/(ROWS+3), per=PER_SET;   /* ページの高さ＝余白1字＋1行の字数＋ぶら下げ・ページ番号2字 */
   if(per){ const byW=pageW/(MINX*2+1+LH*(per-1)); cell=Math.min(cell,byW); }
@@ -2768,35 +2859,6 @@ function resize(){
   if(perChanged&&L) render(); else { paintPages(); placeCaret(); drawSel(); drawHits(); drawLint(); }
   updLookNote();
 }
-/* 文庫表示：文庫本（A6判 105×148mm）と同じ縦横比のページを、見開き（右・左の2ページ）で画面に収める。
-   1行の字数がページの高さの78%を占めるように字の大きさを決める。版面はページの左右の中央、天は地より少し狭くする */
-function resizeBunko(barH){
-  const root=document.documentElement, [N,per]=BK_FMT[BK];
-  const m=document.querySelector('main'), availW=Math.max(200,m.clientWidth-GAP*2), availH=Math.max(200,viewH()-barH-GAP*2);
-  const pH=N/0.78, pW=pH*105/148;   /* ページの大きさ（字の大きさを1とした値） */
-  const cell=Math.max(8,Math.floor(Math.min(availH/pH,availW/(2*pW))*10)/10);
-  const pageW=Math.floor(pW*cell), pageH=Math.floor(pH*cell), gridW=cell*(LH*(per-1)+1);
-  CELL=cell;
-  PADX=Math.round((pageW-gridW)/2*10)/10;
-  PADT=Math.round((pageH-N*cell)*0.42*10)/10;
-  const pnoTop=PADT+N*cell+(pageH-PADT-N*cell)/2-Math.max(11,cell*.4)*0.7;
-  root.style.setProperty('--padx',PADX+'px');
-  root.style.setProperty('--pad',PADT+'px');
-  root.style.setProperty('--cell',cell+'px');
-  root.style.setProperty('--step',(cell*LH)+'px');
-  root.style.setProperty('--rows',String(N));
-  root.style.setProperty('--fs','1.18');
-  root.style.setProperty('--pagew',pageW+'px');
-  root.style.setProperty('--pageh',pageH+'px');
-  root.style.setProperty('--spreadw',(pageW*2)+'px');
-  root.style.setProperty('--pnotop',Math.round(pnoTop)+'px');
-  root.style.setProperty('--gap',GAP+'px');
-  root.classList.add('fit');
-  const perChanged=per!==PER; PER=per;
-  G=geo();
-  if(perChanged&&L) render(); else { paintPages(); placeCaret(); drawSel(); drawHits(); drawLint(); }
-  updLookNote();
-}
 function showCaretPage(){
   if(!L||!pages.length) return;
   const {c}=caretCR(); const pg=pages[Math.floor(c/PER)]; if(!pg) return;
@@ -2807,9 +2869,9 @@ function showCaretPage(){
 /* ---------- rendering（画面に出ているページと、その前後だけ字を置く） ---------- */
 function makePage(){
   const el=document.createElement('div'); el.className='page';
-  el.innerHTML=`<div class="pno"></div><div class="ink"></div>`;
+  el.innerHTML=`<div class="pno"></div><div class="lnos" aria-hidden="true"></div><div class="ink"></div>`;
   sheets.insertBefore(el,hitsLayer);
-  return {el,ink:el.querySelector('.ink'),pno:el.querySelector('.pno'),pnoText:null,cls:[],csig:[],on:false};
+  return {el,ink:el.querySelector('.ink'),pno:el.querySelector('.pno'),pnoText:null,lnos:el.querySelector('.lnos'),lnosPer:null,cls:[],csig:[],on:false};
 }
 /* ページの字は行ごとの箱に入れ、変わった行だけを描き直す（入力のたびにページ全体を作り直さない） */
 function clearPage(pg){ if(!pg.on) return; pg.ink.innerHTML=''; pg.cls=[]; pg.csig=[]; pg.on=false; }
@@ -2854,10 +2916,10 @@ function paintPage(p){
 }
 function visRange(){
   const n=pages.length; if(!n) return [0,-1];
-  const S=SPREAD(), r0=pages[0].el.getBoundingClientRect(), pitch=n>S?pages[S].el.getBoundingClientRect().top-r0.top:r0.height+GAP;
+  const r0=pages[0].el.getBoundingClientRect(), pitch=n>1?pages[1].el.getBoundingClientRect().top-r0.top:r0.height+GAP;
   if(!(pitch>0)) return [0,n-1];
   const a=Math.floor(-r0.top/pitch)-1, b=Math.floor((window.innerHeight-r0.top)/pitch)+1;
-  return [Math.max(0,a*S),Math.min(n-1,b*S+S-1)];
+  return [Math.max(0,a),Math.min(n-1,b)];
 }
 function paintPages(){
   if(!L||!G||!pages.length) return;
@@ -2868,6 +2930,12 @@ function paintPages(){
     /* 本文の前のページ（表紙・登場人物表・あらすじ）には番号を付けず、本文は1から数える */
     const pn=p>=mp?String(p-mp+1):'';
     if(pages[p].pnoText!==pn){ pages[p].pno.textContent=pn; pages[p].pnoText=pn; }
+    const pg=pages[p], count=p>=mp?PER:0;
+    if(pg.lnosPer!==count){
+      pg.lnos.replaceChildren();
+      for(let n=5;n<=count;n+=5){const mark=document.createElement('span');mark.className='lno';mark.style.setProperty('--c',String(n-1));mark.textContent=String(n);pg.lnos.append(mark)}
+      pg.lnosPer=count;
+    }
   }
   paintCover();
 }
@@ -2996,8 +3064,6 @@ function updateStats(){
   const st=countIn(doc,paraStart(L.F.end),doc.length,L.markup);   /* 本文の前のページは数えない */
   $('sNet').textContent=fmt(st.net);
   $('sMai').textContent=K?fmt(K.mai):'…';
-  const bk=$('sBk'); bk.hidden=!BUNKO;
-  if(BUNKO) $('sBkN').textContent=fmt(Math.max(0,Math.ceil((L.cols.length-L.mainCol)/PER)));   /* 文庫で何ページになるか（本文の前のページは数えない） */
   const r=selRange(), sl=$('sSel');
   if(r){ const s=countIn(doc,r[0],r[1],L.markup); $('sSelNet').textContent=fmt(s.net); sl.hidden=false; }
   else sl.hidden=true;
@@ -3839,10 +3905,6 @@ function toggleEmph(){
   else { const inner=doc.slice(t.a,t.b); doc.splice(t.a,t.b-t.a,'《','《',...inner,'》','》'); anchor=null; caret=t.a+inner.length+4; }
   render(); scrollToCaret();
 }
-function copyText(text,then){
-  const fb=()=>{ $('fbText').value=text; $('fallback').hidden=false; $('fbText').focus(); $('fbText').select(); };
-  try{ navigator.clipboard.writeText(text).then(()=>{ toast('コピーしました'); if(then) then(); },fb); }catch(e){ fb(); }
-}
 
 /* ---------- キーボード入力（見えない入力欄で受けて原稿に移す） ----------
    iPad：変換中は入力欄そのもの（縦書き）を見せ、確定のたびに入力欄を空に戻す（以前からの方式。変換候補も正しく表示される）。
@@ -4149,7 +4211,6 @@ function toastDelay(message,actionable=false){
   return /できな|できません|失敗|エラー|競合|中止|見送り|不明|確認して|確認でき|注意|保護|緊急退避|ありません|してください|上限|不足|不正/.test(String(message))?6000:actionable?5000:2000;
 }
 function toast(msg,ms){ const t=$('toast'); t.textContent=msg; t.hidden=false; clearTimeout(toastTimer); toastTimer=setTimeout(()=>t.hidden=true,ms||toastDelay(msg)); }
-$('fbClose').addEventListener('click',()=>$('fallback').hidden=true);
 titleIn.addEventListener('input',()=>{ title=titleIn.value; markDirty(); saveCache(); paintCover(); });
 
 $('bEmph').addEventListener('click',()=>{ toggleEmph(); refocus(); });
@@ -4242,33 +4303,23 @@ dragList($('olList'),moveChapter);
 /* ---------- 外見：字詰めと行間（この端末に記憶） ---------- */
 function updLookNote(){
   const n=$('lkNote'); if(!n) return;
-  if(BUNKO){ const [a,b]=BK_FMT[BK]; n.textContent=`文庫表示のあいだは、${a}字×${b}行で表示します。`; return; }
   n.textContent=`いまの画面：文字の大きさ約${CELL}px・1ページ${PER}行`;   /* 残りの説明はヘルプへ（Version 1.31） */
 }
 function applyLookUI(){
-  $('lkRows').value=ROWS_U; $('lkPer').value=PER_SET||'';
-  $('lkRows').disabled=$('lkPer').disabled=BUNKO;
-  $('pBunko').checked=BUNKO; $('bkSel').hidden=$('bkNote').hidden=!BUNKO;
-  document.querySelectorAll('#bkSel button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.bk===BK)));
-  document.querySelectorAll('#lhSel button').forEach(b=>b.setAttribute('aria-pressed',String(parseFloat(b.dataset.lh)===LH)));
+  $('lkRows').value=ROWS; $('lkPer').value=PER_SET||'';
   updLookNote();
 }
 function relayout(){ render(); resize(); showCaretPage(); }
 $('bLook').addEventListener('click',applyLookUI);
 $('lkRows').addEventListener('change',()=>{
   let v=parseInt($('lkRows').value,10); if(!(v>0)) v=ROWS; v=Math.max(10,Math.min(60,v));
-  ROWS_U=v; if(!BUNKO) ROWS=v; try{ localStorage.setItem('bunpitu-rows',String(v)); }catch(e){}
+  ROWS=v; try{ localStorage.setItem('bunpitu-rows',String(v)); }catch(e){}
   applyLookUI(); relayout();
 });
 $('lkPer').addEventListener('change',()=>{
   const s=$('lkPer').value.trim(); let v=parseInt(s,10);
   PER_SET=s===''||!(v>0)?0:Math.max(4,Math.min(60,v));
   try{ localStorage.setItem('bunpitu-per',String(PER_SET)); }catch(e){}
-  applyLookUI(); relayout();
-});
-$('lhSel').addEventListener('click',e=>{
-  const b=e.target.closest('button[data-lh]'); if(!b) return;
-  LH=parseFloat(b.dataset.lh); try{ localStorage.setItem('bunpitu-lh',String(LH)); }catch(err){}
   applyLookUI(); relayout();
 });
 /* 同期の雲の記号：右端の表示の右に置き、状態に合わせて記号を切り替える。
@@ -4278,33 +4329,6 @@ function setSyncMark(s,k){
   const st=k==='err'?'err':(s==='同期済み'||s==='保存済み')?'done':/同期なし|未ログイン|オフライン|この端末にのみ保存/.test(s)?'off':'busy';
   m.dataset.st=st; m.title=s; m.setAttribute('aria-label',s);
 }
-/* 文庫表示の切り替え：切り替える前に見ていた位置（画面の上端にあった字）を、切り替えたあとも表示する */
-function setBunko(on,fmt){
-  const at=topCharIdx();
-  BUNKO=on; if(fmt) BK=fmt;
-  ROWS=BUNKO?BK_FMT[BK][0]:ROWS_U;
-  document.documentElement.classList.toggle('bunko',BUNKO);
-  try{ localStorage.setItem('bunpitu-bunko',BUNKO?'1':''); localStorage.setItem('bunpitu-bunkofmt',BK); }catch(e){}
-  applyLookUI(); render(); resize();
-  if(at!=null) showIdx(at); else showCaretPage();
-  updPageNav();
-}
-/* 画面の上端に出ているページの、最初の字の位置 */
-function topCharIdx(){
-  if(!L||!pages.length) return null;
-  const k=curPageIdx(), col=L.cols[k*PER];
-  return col?col.start:null;
-}
-function showIdx(i){
-  const c=colOf(Math.min(i,doc.length)); if(c==null) return;
-  const pg=pages[Math.floor(c/PER)]; if(!pg) return;
-  window.scrollBy(0,pg.el.getBoundingClientRect().top-topEdge()-GAP);
-}
-$('pBunko').addEventListener('change',()=>setBunko($('pBunko').checked));
-$('bkSel').addEventListener('click',e=>{
-  const b=e.target.closest('button[data-bk]'); if(!b||b.dataset.bk===BK) return;
-  setBunko(true,b.dataset.bk);
-});
 /* 変換中かどうかを画面の作りに伝える（iPadで、変換中だけ標準のカーソルを出すため） */
 ta.addEventListener('compositionstart',()=>document.documentElement.classList.add('composing'));
 ta.addEventListener('compositionend',()=>document.documentElement.classList.remove('composing'));
@@ -4777,13 +4801,13 @@ $('cmpPanel').addEventListener('click',e=>{
 function curPageIdx(){
   /* ページは同じ大きさで等間隔に並ぶので、先頭の2ページの位置から計算する */
   const n=pages.length; if(!n) return 0;
-  const barB=topEdge(), r0=pages[0].el.getBoundingClientRect(), S=SPREAD(), pitch=n>S?pages[S].el.getBoundingClientRect().top-r0.top:r0.height+GAP;
+  const barB=topEdge(), r0=pages[0].el.getBoundingClientRect(), pitch=n>1?pages[1].el.getBoundingClientRect().top-r0.top:r0.height+GAP;
   if(!(pitch>0)) return 0;
-  return Math.max(0,Math.min(n-1,Math.round((barB+GAP-r0.top)/pitch)*S));
+  return Math.max(0,Math.min(n-1,Math.round((barB+GAP-r0.top)/pitch)));
 }
 function goPage(delta){
   if(!pages.length) return;
-  const k=Math.max(0,Math.min(pages.length-1,curPageIdx()+(BUNKO&&Math.abs(delta)===1?delta*2:delta)));
+  const k=Math.max(0,Math.min(pages.length-1,curPageIdx()+delta));
   const barB=topEdge();
   window.scrollBy(0,pages[k].el.getBoundingClientRect().top-barB-GAP);
   updPageNav();
@@ -4798,9 +4822,13 @@ function updPageNav(){
   $(id).addEventListener('click',()=>goPage(n));
 });
 { let raf=0; window.addEventListener('scroll',()=>{ if(!raf) raf=requestAnimationFrame(()=>{ raf=0; updPageNav(); }); },{passive:true}); }
-$('bLook').addEventListener('click',()=>{ ta.blur(); $('lookPanel').hidden=false; });
-$('lpClose').addEventListener('click',()=>$('lookPanel').hidden=true);
-$('lookPanel').addEventListener('click',e=>{ if(e.target===$('lookPanel')) $('lookPanel').hidden=true; });
+function closeLookPanel(keyboard=false){
+  if($('lookPanel').hidden)return;
+  $('lookPanel').hidden=true;openMenu('bLook',keyboard);
+}
+$('lpClose').addEventListener('click',e=>closeLookPanel(e.detail===0));
+$('lookPanel').addEventListener('click',e=>{if(e.target===$('lookPanel'))closeLookPanel()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('lookPanel').hidden){e.preventDefault();e.stopImmediatePropagation();closeLookPanel(true)}},true);
 
 $('docsPanel').addEventListener('click',e=>{ if(e.target===$('docsPanel')) closeDP(); });
 /* ログインの入力欄は、「その他」を開いてログイン画面を表示している間だけ置く。
@@ -4825,7 +4853,6 @@ $('pNew').addEventListener('click',async()=>{ closeDP(); await newDoc(); });
 $('pDelete').addEventListener('click',()=>{ $('pDelete').hidden=true; $('pDelConfirm').hidden=false; });
 $('pDelNo').addEventListener('click',()=>{ $('pDelete').hidden=false; $('pDelConfirm').hidden=true; });
 $('pDelYes').addEventListener('click',async()=>{ $('pDelete').hidden=false; $('pDelConfirm').hidden=true; closeDP(); await deleteCurrent(); });
-$('pCopy').addEventListener('click',()=>copyText(plainOut(getPlain(afterCover(),doc.length))));
 
 /* ファイルの保存：iPadは共有シート（「ファイル」に保存など）、Macはダウンロード */
 const fileName=ext=>(title||'無題').replace(/[\\/:*?"<>|\u0000-\u001f]/g,'_').slice(0,80)+ext;
@@ -5034,8 +5061,13 @@ try{ showPno=localStorage.getItem('bunpitu-pno')!=='0'; }catch(e){}
 function applyPno(){ document.documentElement.classList.toggle('nopno',!showPno); $('pPno').checked=showPno; }
 $('pPno').addEventListener('change',()=>{ showPno=$('pPno').checked; try{ localStorage.setItem('bunpitu-pno',showPno?'1':'0'); }catch(e){} applyPno(); });
 applyPno();
+let showLno=false;
+try{showLno=localStorage.getItem('bunpitu-lno')==='1'}catch(e){}
+function applyLno(){document.documentElement.classList.toggle('show-lno',showLno);$('pLno').checked=showLno}
+$('pLno').addEventListener('change',()=>{showLno=$('pLno').checked;try{localStorage.setItem('bunpitu-lno',showLno?'1':'0')}catch(e){}applyLno()});
+applyLno();
 
-/* 配色：端末の設定に合わせる／ライト／ダーク（この端末に記憶） */
+ /* 配色：端末の設定に合わせる／ライト／ダーク（この端末に記憶） */
 let themeKey='auto';
 try{ const t=localStorage.getItem('bunpitu-theme'); if(t==='light'||t==='dark') themeKey=t; }catch(e){}
 const darkMQ=window.matchMedia?matchMedia('(prefers-color-scheme: dark)'):null;
@@ -5112,7 +5144,6 @@ const MENUS={
       '-',
       {act:'pTxt',label:'テキストで書き出す'},
       {act:'pPdf',label:'PDFで書き出す'},
-      {act:'pCopy',label:'本文をコピー'},
       '-',
       {act:'pHist',label:'以前の版'},
       '-',
@@ -5121,13 +5152,11 @@ const MENUS={
   },
   bLook:()=>[
     {open:()=>{ ta.blur(); applyLookUI(); $('lookPanel').hidden=false; },label:'字詰め'},
-    {sub:'lhSel',label:'行間'},
     {sub:'fontSel',label:'書体'},
     {sub:'weightSel',label:'太さ'},
     '-',
     {chk:'pPno',label:'ページ番号'},
-    {chk:'pBunko',label:'文庫表示'},
-    ...(BUNKO?[{sub:'bkSel',label:'文庫の字詰め'}]:[]),
+    {chk:'pLno',label:'行番号'},
     '-',
     {chk:'pCover',label:'表紙'},
     {chk:'pCast',label:'登場人物表'},
@@ -5199,14 +5228,7 @@ function openSub(i,focus){
   s.style.left=Math.round(x)+'px'; s.style.top=Math.round(y)+'px';
   if(focus||subReplacesRoot){ const f=s.querySelector('button'); if(f) f.focus({preventScroll:true}); }
 }
-function placeMenu(){
-  const m=$('topMenu'), r=$(menuFor).getBoundingClientRect(), t=$('tools').getBoundingClientRect();
-  const top=Math.round(Math.max(r.bottom,t.bottom)+6);
-  m.style.top=top+'px'; m.style.maxHeight=(innerHeight-top-12)+'px';
-  m.style.left='0px';
-  const w=m.offsetWidth;
-  m.style.left=Math.round(Math.max(8,Math.min(r.left-4,innerWidth-w-8)))+'px';
-}
+function placeMenu(){placeWritingToolbarRoot($('topMenu'),$(menuFor))}
 /* メニューを開く前に、チェックの状態などを今の原稿と設定に合わせる */
 function syncMenuState(){
   try{ renderList(); }catch(e){}
@@ -5275,20 +5297,12 @@ document.addEventListener('pointerdown',e=>{
   if(menuFor&&!e.target.closest('#topMenu')&&!e.target.closest('#subMenu')&&!e.target.closest('#'+menuFor)&&!e.target.closest('#bMan,#bLook,#bDocs')) closeMenu();
 },true);
 window.addEventListener('keydown',e=>{
-  if(!menuFor) return;
-  const inSub=!!(document.activeElement&&document.activeElement.closest&&document.activeElement.closest('#subMenu'));
-  const backToRow=()=>{ const i=subFor; closeSub(); const r=$('topMenu').querySelector(`.msub[data-i="${i}"]`); if(r) r.focus(); };
-  if(e.key==='Escape'){ e.preventDefault(); e.stopPropagation(); if(inSub) backToRow(); else closeMenu('btn'); return; }
-  if(e.key==='ArrowLeft'&&inSub){ e.preventDefault(); e.stopPropagation(); backToRow(); return; }
-  if(e.key==='ArrowRight'&&!inSub){ const r=document.activeElement&&document.activeElement.closest&&document.activeElement.closest('.msub'); if(r){ e.preventDefault(); e.stopPropagation(); openSub(+r.dataset.i,true); } return; }
-  if(e.key==='ArrowDown'||e.key==='ArrowUp'){
-    const bs=[...$(inSub?'subMenu':'topMenu').querySelectorAll('button:not(:disabled)')]; if(!bs.length) return;
-    e.preventDefault(); e.stopPropagation();
-    const k=bs.indexOf(document.activeElement);
-    const n=k<0?(e.key==='ArrowDown'?0:bs.length-1):(k+(e.key==='ArrowDown'?1:-1)+bs.length)%bs.length;
-    bs[n].focus();
-  }
-  if(e.key==='Tab') closeMenu();
+  if(!menuFor)return;
+  writingToolbarMenuKey(e,$('topMenu'),$('subMenu'),{
+    close:focus=>closeMenu(focus?'btn':undefined),
+    back:()=>{const i=subFor;closeSub();$('topMenu').querySelector(`.msub[data-i="${i}"]`)?.focus({preventScroll:true})},
+    open:b=>openSub(+b.dataset.i,true)
+  });
 },true);
 window.addEventListener('resize',()=>{ if(menuFor) closeMenu(); });
 /* ボックスの「閉じる」と、外側を押したときの閉じ方 */
