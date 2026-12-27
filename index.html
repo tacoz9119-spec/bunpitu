@@ -5180,7 +5180,7 @@ function drawMenu(){
     if(it.cap) return `<div class="mcap">${esc(it.cap)}</div>`;
     if(it.ver) return `<div class="mver">${esc($('verLine').textContent)}</div>`;
     if(it.sub) return `<button type="button" class="mrow msub" role="menuitem" aria-haspopup="menu" aria-expanded="false" data-i="${i}">`+
-      `<span class="mck"></span><span class="mlb">${esc(it.label)}</span><svg class="marr" viewBox="0 0 8 10" width="7" height="9" aria-hidden="true"><path d="M1 .5 7 5 1 9.5z" fill="currentColor"/></svg></button>`;
+      `<span class="mck" aria-hidden="true"></span><span class="mlb">${esc(it.label)}</span><svg class="marr" viewBox="0 0 8 10" width="7" height="9" aria-hidden="true"><path d="M1 .5 7 5 1 9.5z" fill="currentColor"/></svg></button>`;
     if(it.group){
       const bs=[...$(it.group).querySelectorAll('button')];
       return `<div class="mcho${it.wide?' wide':''}" role="group" aria-label="${esc(it.label)}"><span class="mlb">${esc(it.label)}</span><span class="mtb">`+
@@ -5191,7 +5191,7 @@ function drawMenu(){
     else if(it.doc) ck=it.on?'✓':'';
     else if(it.act) dis=$(it.act).disabled;
     return `<button type="button" class="mrow${it.danger?' danger':''}${it.doc?' mdoc':''}" role="${role}"${it.chk?` aria-checked="${!!ck}"`:''}${dis?' disabled':''} data-i="${i}">`+
-      `<span class="mck">${ck}</span><span class="mlb">${esc(it.label)}</span>${it.hint?`<span class="mhint">${esc(it.hint)}</span>`:''}</button>`;
+      `<span class="mck" aria-hidden="true">${ck}</span><span class="mlb">${esc(it.label)}</span>${it.hint?`<span class="mhint">${esc(it.hint)}</span>`:''}</button>`;
   }).join('');
 }
 /* 階層の2段目（「行間」「書体」などを選ぶ小さなメニュー。Hongaki 1.69 と同じ。Version 1.29）
@@ -5213,7 +5213,7 @@ function openSub(i,focus){
   row.classList.add('open'); row.setAttribute('aria-expanded','true'); subFor=i;
   const s=$('subMenu');
   s.innerHTML=[...$(it.sub).querySelectorAll('button')].map((b,k)=>{ const on=b.getAttribute('aria-pressed')==='true';
-    return `<button type="button" class="mrow" role="menuitemradio" aria-checked="${on}" data-k="${k}"><span class="mck">${on?'✓':''}</span><span class="mlb">${esc(b.textContent)}</span></button>`; }).join('');
+    return `<button type="button" class="mrow" role="menuitemradio" aria-checked="${on}" data-k="${k}"><span class="mck" aria-hidden="true">${on?'✓':''}</span><span class="mlb">${esc(b.textContent)}</span></button>`; }).join('');
   s.setAttribute('aria-label',it.label);
   s.hidden=false; s.style.left='0px'; s.style.top='0px';
   const m=$('topMenu').getBoundingClientRect(), r=row.getBoundingClientRect(), w=s.offsetWidth;
@@ -5221,7 +5221,7 @@ function openSub(i,focus){
   subReplacesRoot=!right&&!left;
   if(subReplacesRoot){
     $('topMenu').hidden=true;
-    s.insertAdjacentHTML('afterbegin','<button type="button" class="mrow" role="menuitem" data-menu-back="true"><span class="mck">‹</span><span class="mlb">戻る</span></button><div class="msep" role="separator"></div>');
+    s.insertAdjacentHTML('afterbegin','<button type="button" class="mrow" role="menuitem" data-menu-back="true"><span class="mck" aria-hidden="true">‹</span><span class="mlb">戻る</span></button><div class="msep" role="separator"></div>');
   }
   const x=right?m.right-2:left?m.left-w+2:m.left;
   const y=Math.max(8,Math.min(subReplacesRoot?m.top:r.top-7,innerHeight-s.offsetHeight-8));
@@ -5343,7 +5343,7 @@ function popMenu(btn,items,align,opt){
   const radio=items.some(it=>it&&typeof it==='object'&&'on' in it);   /* 選ぶメニューだけ、左に✓の欄を置く（1.38） */
   const ck=radio||opt.ctx;   /* 右クリックのメニューは、いつも左に✓の欄（1.49：Writer 1.29 と同じ） */
   m.classList.toggle('ctx',!!opt.ctx);
-  m.innerHTML=items.map((it,i)=>it==='-'?'<div class="msep" role="separator"></div>':`<button type="button" class="mrow${it.danger?' danger':''}" role="${radio?'menuitemradio':'menuitem'}"${radio?` aria-checked="${!!it.on}"`:''} data-i="${i}">${ck?`<span class="mck">${it.on?'✓':''}</span>`:''}<span class="mlb">${esc(it.label)}</span></button>`).join('');
+  m.innerHTML=items.map((it,i)=>it==='-'?'<div class="msep" role="separator"></div>':`<button type="button" class="mrow${it.danger?' danger':''}" role="${radio?'menuitemradio':'menuitem'}"${radio?` aria-checked="${!!it.on}"`:''} data-i="${i}">${ck?`<span class="mck" aria-hidden="true">${it.on?'✓':''}</span>`:''}<span class="mlb">${esc(it.label)}</span></button>`).join('');
   m.style.left='0px'; m.style.top='0px'; m.hidden=false;
   const r=btn.getBoundingClientRect(), w=m.offsetWidth, h=m.offsetHeight;
   let x=align==='right'?r.right-w+4:r.left-4; x=Math.max(8,Math.min(x,innerWidth-w-8));
