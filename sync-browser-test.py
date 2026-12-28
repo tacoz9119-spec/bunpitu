@@ -61,6 +61,9 @@ function snapshot(ids,changes=ids,meta={}){
  return {docs:ids.map(d),metadata:meta,docChanges:()=>changes.map(id=>({doc:d(id)}))};
 }
 window.T={
+ lintFixture:()=>vaultRestore({id:'lint-fixture',title:'校正テスト',d:'　'+'文字'.repeat(22)+'、、続き',y:'b',p:'',n:{},m:{},cv:false},'lint-fixture'),
+ lintState:()=>{const tmp=document.createElement('template');tmp.innerHTML=spanBoxes(lints.slice(0,2000).map(x=>[x.a,x.b]));const styles=el=>Array.from(el.children,x=>x.getAttribute('style'));const actual=styles(lintLayer),expected=styles(tmp.content);return {count:lints.length,actual,expected,aligned:JSON.stringify(actual)===JSON.stringify(expected),sig:lintSig,per:PER,rows:ROWS,text:doc.join('')}},
+ lintLook:([id,value])=>{const e=$(id);e.value=value;e.dispatchEvent(new Event('change',{bubbles:true}))},
  ready:()=>idb&&curId&&recs.size&&authKnown,
  start:fixtureStart,ownerState:()=>({kind:ownerBinding.kind,reason:ownerBinding.reason,uid:ownerBinding.owner(),locked:ownerLocked(),authKnown}),
  marker:()=>tx("kv","readonly",s=>s.get(OWNER_KEY)),mirror:()=>localStorage.getItem(OWNER_MIRROR),
@@ -125,6 +128,29 @@ with sync_playwright() as p:
         page.goto(base+'/index.html',wait_until='domcontentloaded')
         page.wait_for_function('window.T && T.ready()',timeout=20000)
     def row(id='item'):return next(x for x in ev('T.rows()') if x['id']==id)
+    # Isolate the targeted proof-mark reflow regression before the sync fixtures.
+    page.set_viewport_size({'width':1280,'height':850})
+    load();ev('T.start(null)');ev('T.lintFixture()')
+    ev("T.lintLook(['lkPer',''])");ev("T.lintLook(['lkRows','34'])")
+    page.wait_for_function('T.lintState().count===1 && T.lintState().aligned',timeout=5000)
+    before=ev('T.lintState()')
+    ev("T.lintLook(['lkRows','20'])")
+    after=ev('T.lintState()')
+    assert after['aligned'] and after['rows']==20 and after['per']!=before['per'] and after['expected']!=before['expected'],(before,after)
+    page.wait_for_function('T.lintState().aligned',timeout=5000)
+    ev("T.lintLook(['lkPer','8'])")
+    page.wait_for_function('T.lintState().per===8 && T.lintState().aligned',timeout=5000)
+    final=ev('T.lintState()')
+    assert final['expected']!=after['expected'] and final['sig']==before['sig'] and final['text']==before['text'],(before,after,final)
+    assert not errors,errors
+    print('PASS: proofreading marks follow text after layout changes',flush=True)
+    c.close()
+    c=browser.new_context(service_workers='block',accept_downloads=True)
+    c.route('**/*',lambda r:r.continue_() if r.request.url.startswith(base+'/') and not re.search(r'firebase(?:-config)?\.js',r.request.url) else r.abort())
+    page=c.new_page();errors=[]
+    page.on('pageerror',lambda e:errors.append(str(e)))
+    page.on('dialog',lambda d:d.accept())
+    page.route(base+'/index.html',lambda r:r.fulfill(status=200,content_type='text/html; charset=utf-8',body=instrumented))
     load();ev('T.start(null)');ev('T.seed()');ev('T.push()')
     assert ev('T.body()')=='alpha' and not row()['dirty'] and row()['syncFP']
     assert row()['n']['memo']=='keep'

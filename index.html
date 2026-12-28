@@ -2969,7 +2969,8 @@ function resize(){
   root.classList.add('fit');
   const perChanged=per!==PER; PER=per;
   G=geo();
-  if(perChanged&&L) render(); else { paintPages(); placeCaret(); drawSel(); drawHits(); drawLint(); }
+  if(perChanged&&L) render(); else { paintPages(); placeCaret(); drawSel(); drawHits(); }
+  drawLint();
   updLookNote();
 }
 function showCaretPage(){
@@ -3735,7 +3736,9 @@ function runLint(){
   lintT=setTimeout(()=>{
     lints=findLints();
     const sig=lints.map(x=>x.a+'-'+x.b+x.k).join(',')+'|'+doc.length;
-    if(sig!==lintSig){ lintSig=sig; drawLint(); if(tab==='lint') renderLintList(); }
+    if(sig!==lintSig){ lintSig=sig; if(tab==='lint') renderLintList(); }
+    /* 指摘内容が同じでも、字詰め・段落書式で座標は変わる。 */
+    drawLint();
     $('lintBadge')&&($('lintBadge').textContent=lints.length?String(lints.length):'');
   },250);
 }
@@ -5148,7 +5151,7 @@ $('fileIn').addEventListener('change',async()=>{
 });
 
 /* 共通バックアップ v1（Hongaki/Bunpitu） */
-const BAK=BackupV1, BAK_APP='bunpitu', BAK_VER='1.60.22', BAK_NAME='Bunpitu';
+const BAK=BackupV1, BAK_APP='bunpitu', BAK_VER='1.60.23', BAK_NAME='Bunpitu';
 function backupDoc(x){
   BAK.id(x.id); if(typeof x.d!=='string') BAK.fail('本文が不正です。');
   if(x.n!=null&&!BAK.obj(x.n)) BAK.fail('ノートが不正です。');
