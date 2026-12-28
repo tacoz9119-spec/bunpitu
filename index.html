@@ -1073,9 +1073,9 @@ body{background:var(--bar)}
 .bform.panel-entry textarea{min-height:0;resize:none;overflow:hidden}
 .bform.panel-entry :is(input,textarea)::placeholder{color:var(--wu-muted);opacity:.6}
 .bform.panel-entry .hint{margin:0;font:400 12px/1.5 var(--wu-font);color:var(--wu-muted);white-space:normal;overflow-wrap:anywhere;word-break:normal}
-:is(#memoList,#bsMemos) .bform.panel-entry :is(.cops,.bops){display:flex;gap:16px;margin:0}
-:is(#memoList,#bsMemos) .bform.panel-entry :is(.cops,.bops) button{font:400 12px/1.5 var(--wu-font);color:var(--ink);padding:0;background:transparent;border:0;text-decoration:underline;text-underline-offset:3px}
-:is(#memoList,#bsMemos) .bform.panel-entry :is(.cops,.bops) button:disabled{opacity:.35;cursor:default}
+:is(#memoList,#bsMemos,#psetList,#bsRules,#bsNot) .bform.panel-entry :is(.cops,.bops){display:flex;gap:16px;margin:0}
+:is(#memoList,#bsMemos,#psetList,#bsRules,#bsNot) .bform.panel-entry :is(.cops,.bops) button{font:400 12px/1.5 var(--wu-font);color:var(--ink);padding:0;background:transparent;border:0;text-decoration:underline;text-underline-offset:3px}
+:is(#memoList,#bsMemos,#psetList,#bsRules,#bsNot) .bform.panel-entry :is(.cops,.bops) button:disabled{opacity:.35;cursor:default}
 @media (max-width:719px){.bform.panel-entry :is(input,textarea){font-size:16px}}
 #castList .panel-entry{margin:0}
 </style>
@@ -1532,7 +1532,7 @@ function createWritingSettingsMenu(o){
       <div class="clist" id="castList"></div>
     </div>
     <div class="csec" id="psetBox">
-      <div class="chead"><b>人物設定<small id="psetN"></small></b><button type="button" class="add" id="psetAdd">＋追加</button></div>
+      <div class="chead panel-entry-head"><b>人物設定<small id="psetN"></small></b><button type="button" class="add" id="psetAdd">＋追加</button></div>
       <div class="plist" id="psetList"></div>
     </div>
   </section>
@@ -3489,10 +3489,10 @@ function setPset(list){
   markDirty(); saveCache();
   psetShown=null; renderPset();
 }
-function psetForm(t,edit){
-  return `<div class="bform pedit"><textarea rows="${edit?1:2}" aria-label="${edit?'人物設定を直す':'人物設定を追加'}" placeholder="${edit?'':'人物の設定'}" spellcheck="false">${esc(t)}</textarea>`+
+function psetForm(t,edit,index=-1,count=0){
+  return `<div class="bform pedit panel-entry"><textarea rows="${edit?1:2}" aria-label="${edit?'人物設定を直す':'人物設定を追加'}" placeholder="${edit?'':'人物の設定'}" spellcheck="false">${esc(t)}</textarea>`+
     `<div class="hint">${edit?'Enterで決定':'Enterで追加'}・Shift＋Enterで改行・Escでやめる</div>`+
-    (edit?'<div class="cops"><button type="button" class="lnk" data-op="up">上へ</button><button type="button" class="lnk" data-op="down">下へ</button><button type="button" class="lnk" data-op="del">削除</button></div>':'')+'</div>';
+    (edit?'<div class="cops"><button type="button" class="lnk" data-op="up"'+(index<=0?' disabled':'')+'>上へ</button><button type="button" class="lnk" data-op="down"'+(index>=count-1?' disabled':'')+'>下へ</button><button type="button" class="lnk" data-op="del">削除</button></div>':'')+'</div>';
 }
 function fitPset(t){ t.style.height='auto'; t.style.height=t.scrollHeight+'px'; }
 function renderPset(force){
@@ -3500,7 +3500,7 @@ function renderPset(force){
   if(!force&&psetShown===key) return;
   psetShown=key;
   $('psetN').textContent=L.length?L.length+'件':'';
-  let h=L.map((t,i)=>i===psetEdit?psetForm(t,true):`<button type="button" class="pcard" data-i="${i}">${esc(t)}</button>`).join('');
+  let h=L.map((t,i)=>i===psetEdit?psetForm(t,true,i,L.length):`<button type="button" class="pcard" data-i="${i}">${esc(t)}</button>`).join('');
   if(psetAdding) h+=psetForm('',false);
   psetRendering=true; try{ $('psetList').innerHTML=h; } finally{ psetRendering=false; }
   const f=$('psetList').querySelector('.pedit textarea');
@@ -5214,7 +5214,7 @@ $('fileIn').addEventListener('change',async()=>{
 });
 
 /* 共通バックアップ v1（Hongaki/Bunpitu） */
-const BAK=BackupV1, BAK_APP='bunpitu', BAK_VER='1.60.26', BAK_NAME='Bunpitu';
+const BAK=BackupV1, BAK_APP='bunpitu', BAK_VER='1.60.27', BAK_NAME='Bunpitu';
 function backupDoc(x){
   BAK.id(x.id); if(typeof x.d!=='string') BAK.fail('本文が不正です。');
   if(x.n!=null&&!BAK.obj(x.n)) BAK.fail('ノートが不正です。');
