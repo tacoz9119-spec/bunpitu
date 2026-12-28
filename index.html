@@ -1052,6 +1052,16 @@ body{background:var(--bar)}
 #rSec #rNone{margin:0;padding:0 2px 4px}
 /* 本文の印：ルビの一覧を開いている間は、ルビの文字の右に朱の線 */
 #sheets.rubyhl .ruby{box-shadow:inset -2px 0 0 var(--accent)}
+/* 校正パネル：3アプリ共通の結果表示 */
+.proof-summary{flex:0 0 auto;margin:0;padding:0 4px;font:400 12px/1.6 var(--wu-font);color:var(--wu-muted);font-variant-numeric:tabular-nums}
+:is(#lList,#lints):empty{display:none}
+:is(#lList,#lints) .proof-item{padding:6px;border:0;border-radius:5px;background:transparent;text-align:left;font:400 12px/1.5 var(--wu-font)}
+:is(#lList,#lints) .proof-item:hover,:is(#lList,#lints) .proof-item.on{background:var(--pill)}
+:is(#lList,#lints) .proof-item .k{display:block;font:400 14px/1.5 var(--wu-font);color:var(--accent);white-space:normal;overflow-wrap:anywhere}
+:is(#lList,#lints) .proof-item .s{display:block;font:400 12px/1.5 var(--wu-font);overflow-wrap:anywhere;word-break:normal}
+:is(#lList,#lints) .proof-item mark{background:var(--hit);color:inherit;border-radius:2px;box-shadow:none}
+#tabToc #olList:empty{display:none}
+#tabToc #olEmpty{margin:0;padding:0 4px}
 </style>
 <style id="common-management-style">
 /* ミニマル：囲み枠をなくし、見出しの下の線と行間の薄い線で区切る。 */
@@ -1494,9 +1504,9 @@ function createWritingSettingsMenu(o){
   </div>
 
   <section class="tab" id="tabToc">
-    <div class="tabhead"><span id="olCount"></span><span>節ごとの文字数</span></div>
+    <div class="tabhead" id="olMeta" hidden><span id="olCount"></span><span>節ごとの文字数</span></div>
     <ol id="olList"></ol>
-    <p class="small" id="olEmpty" hidden>見出しはまだありません。段落を「見出し」にすると、ここに目次として並びます。見出しを押すとその位置に移り、つまみをドラッグすると、次の見出しまでの本文ごと並べ替えられます。</p>
+    <p class="small" id="olEmpty" hidden>見出しはまだありません。</p>
   </section>
 
   <section class="tab" id="tabPeople" hidden>
@@ -1519,9 +1529,9 @@ function createWritingSettingsMenu(o){
   </section>
 
   <section class="tab" id="tabLint" hidden>
-    <div class="tabhead"><span id="lCount"></span></div>
+    <div class="proof-summary" id="lCount" hidden></div>
+    <p class="proof-summary" id="lEmpty" hidden>指摘事項はありません</p>
     <ol id="lList"></ol>
-    <p class="small" id="lEmpty" hidden>誤りは見つかりません。</p>
     <p class="small" id="lIgn" hidden><span id="lIgnN"></span>　<button type="button" id="lIgnReset" class="lnk">すべて知らせるように戻す</button></p>
   </section>
   <section class="tab" id="tabFind" hidden>
@@ -1622,8 +1632,8 @@ function createWritingSettingsMenu(o){
       <tr><th scope="row">改ページ</th><td>帯の「改ページ」でカーソル位置から次のページへ</td></tr>
       <tr><th scope="row">元に戻す</th><td>⌘Z（やり直し：⇧⌘Z）</td></tr>
       <tr><th scope="row">ページの移動</th><td>帯の矢印で1ページまたは10ページずつ移動</td></tr>
-      <tr><th scope="row">目次</th><td>目次タブで見出しへ移動。行をドラッグして本文ごと並べ替え（タッチでは長押し）</td></tr>
-      <tr><th scope="row">人物</th><td>人物タブで人物一覧・人物設定を登録。ドラッグして並べ替え（タッチでは長押し）</td></tr>
+      <tr><th scope="row">目次</th><td>段落を「見出し」にすると目次に表示。見出しを押すとその位置へ移動。行をドラッグ（タッチでは長押し）すると、次の見出しまでの本文ごと並べ替え</td></tr>
+      <tr><th scope="row">人物</th><td>人物タブの「＋追加」で、人物一覧に登場人物を1人ずつ、人物設定に人物ごとの設定を1枚ずつ登録。人物一覧はドラッグして並べ替え（タッチでは長押し）</td></tr>
       <tr><th scope="row">メモ</th><td>メモタブで原稿ごとのメモを登録。書き出しには含めない</td></tr>
       <tr><th scope="row">検索</th><td>検索タブまたは⌘F。Enterで次へ、⇧Enterで前へ。置き換えも可能</td></tr>
       <tr><th scope="row">校正</th><td>校正タブで記号・空白・ルビ・傍点・字下げの誤りを確認。本文に波線を表示</td></tr>
@@ -3248,6 +3258,7 @@ function updatePanels(){
   if(sig!==olSig){
     olSig=sig; olItems=items;
     $('olCount').textContent=items.length?'見出し '+items.length:'';
+    $('olMeta').hidden=!items.length;
     $('olList').innerHTML=items.map((x,k)=>{
       /* 1.50：Writer の構造と同じ1行（見出し・右に次の見出しまでの文字数）。枚数は、押さえたときの説明に出す */
       const h=K&&K.heads[x.pid], m=h?fmt(h.net):'', tt=h?` title="${fmt(h.net)}文字・${h.mai.toFixed(1)}枚"`:'';
@@ -3358,7 +3369,6 @@ function renderCast(force){
     return `<button type="button" class="crow" data-i="${i}" aria-keyshortcuts="ArrowUp ArrowDown">${esc(t)}</button>`;
   }).join('');
   if(castAdding) h+=castForm('',false);
-  if(!n&&!castAdding) h='<p class="small cempty">「＋追加」で、登場する人物を1人ずつ加えます。</p>';
   castRendering=true; try{ $('castList').innerHTML=h; } finally{ castRendering=false; }   /* 書き直しで欄が消えたときの「離れた」は数えない */
   const f=$('castList').querySelector('.bform input');
   if(f){ f.focus({preventScroll:true}); const q=f.value.length; f.setSelectionRange(q,q); f.scrollIntoView({block:'nearest'}); }
@@ -3476,7 +3486,6 @@ function renderPset(force){
   $('psetN').textContent=L.length?L.length+'件':'';
   let h=L.map((t,i)=>i===psetEdit?psetForm(t,true):`<button type="button" class="pcard" data-i="${i}">${esc(t)}</button>`).join('');
   if(psetAdding) h+=psetForm('',false);
-  if(!L.length&&!psetAdding) h='<p class="small cempty">「＋追加」で、人物ごとの設定を1枚ずつ書き留めます。</p>';
   psetRendering=true; try{ $('psetList').innerHTML=h; } finally{ psetRendering=false; }
   const f=$('psetList').querySelector('.pedit textarea');
   if(f){ fitPset(f); f.focus({preventScroll:true}); const q=f.value.length; f.setSelectionRange(q,q); f.scrollIntoView({block:'nearest'}); }
@@ -3784,13 +3793,14 @@ function drawLint(){
   lintLayer.innerHTML=spanBoxes(lints.slice(0,2000).map(x=>[x.a,x.b]));
 }
 function renderLintList(){
-  $('lCount').textContent=lints.length?lints.length+'か所':'';
+  $('lCount').textContent=lints.length?lints.length+'件':'';
+  $('lCount').hidden=!lints.length;
   $('lEmpty').hidden=lints.length>0;
   const ni=String(notes.lintIgnore||'').split(',').filter(Boolean).length;
   $('lIgn').hidden=!ni; $('lIgnN').textContent=`「知らせない」にした箇所：${ni}件`;
   const sig=lintSig; if(sig===lintListSig) return; lintListSig=sig;
   const snip=(a,b)=>esc(doc.slice(a,b).join('').replace(/\n/g,'／'));
-  $('lList').innerHTML=lints.slice(0,300).map((x,k)=>`<li><button type="button" data-i="${x.a}"><span class="m">${esc(chapLabel(x.a))}</span><span class="k">${esc(x.k)}</span><span class="s">${snip(Math.max(0,x.a-8),x.a)}<mark>${snip(x.a,x.b)}</mark>${snip(x.b,Math.min(doc.length,x.b+8))}</span></button>${x.fix?`<button type="button" class="lfix" data-f="${k}">修正する</button>`:''}${x.ign?`<button type="button" class="lfix lign" data-g="${esc(x.ign)}">この柱は知らせない</button>`:''}</li>`).join('')
+  $('lList').innerHTML=lints.slice(0,300).map((x,k)=>`<li><button type="button" class="proof-item" data-i="${x.a}"><span class="m">${esc(chapLabel(x.a))}</span><span class="k">${esc(x.k)}</span><span class="s">${snip(Math.max(0,x.a-8),x.a)}<mark>${snip(x.a,x.b)}</mark>${snip(x.b,Math.min(doc.length,x.b+8))}</span></button>${x.fix?`<button type="button" class="lfix" data-f="${k}">修正する</button>`:''}${x.ign?`<button type="button" class="lfix lign" data-g="${esc(x.ign)}">この柱は知らせない</button>`:''}</li>`).join('')
     +(lints.length>300?`<li class="small">ほか${lints.length-300}件</li>`:'');
 }
 function renderFindList(){
@@ -5188,7 +5198,7 @@ $('fileIn').addEventListener('change',async()=>{
 });
 
 /* 共通バックアップ v1（Hongaki/Bunpitu） */
-const BAK=BackupV1, BAK_APP='bunpitu', BAK_VER='1.60.24', BAK_NAME='Bunpitu';
+const BAK=BackupV1, BAK_APP='bunpitu', BAK_VER='1.60.25', BAK_NAME='Bunpitu';
 function backupDoc(x){
   BAK.id(x.id); if(typeof x.d!=='string') BAK.fail('本文が不正です。');
   if(x.n!=null&&!BAK.obj(x.n)) BAK.fail('ノートが不正です。');
