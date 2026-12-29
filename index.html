@@ -1555,7 +1555,7 @@ function createWritingSettingsMenu(o){
 <div class="scrim" id="docsPanel" hidden>
   <div class="panel ps common-settings" role="dialog" aria-labelledby="docsTitle">
     <div class="phead"><h2 id="docsTitle">同期</h2><button id="pClose" type="button" class="xclose" aria-label="閉じる" title="閉じる"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M3.5 3.5l9 9M12.5 3.5l-9 9" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" fill="none"/></svg></button></div>
-    <div id="settings-data"><section class="cm-group"><h3>配色</h3><div id="themeSel" class="cm-theme" role="group" aria-label="配色"><button type="button" data-theme="auto" aria-pressed="false">端末に合わせる</button><button type="button" data-theme="light" aria-pressed="false">ライト</button><button type="button" data-theme="dark" aria-pressed="false">ダーク</button></div></section><section class="cm-group" ><h3>バックアップ</h3><div class="cm-box"><button type="button" class="cm-row" data-setting-action="backup">バックアップを保存</button><button type="button" class="cm-row" data-setting-action="restore">バックアップから読み込む</button></div></section><section class="cm-group" ><h3>データ管理</h3><div class="cm-box"><button type="button" class="cm-row" data-setting-action="trash">ゴミ箱</button><button type="button" class="cm-row" data-setting-action="rescue">編集中の原稿を緊急退避</button></div></section></div><div class="pgroup cm-group" id="syncGroup"><h3>同期</h3><p class="cm-note" id="settings-auth-wait" hidden>ログイン状態を確認中…</p>
+    <div id="settings-data"><section class="cm-group"><h3>配色</h3><div id="themeSel" class="cm-theme" role="group" aria-label="配色"><button type="button" data-theme="auto" aria-pressed="false">端末に合わせる</button><button type="button" data-theme="light" aria-pressed="false">ライト</button><button type="button" data-theme="dark" aria-pressed="false">ダーク</button></div></section><section class="cm-group" ><h3>バックアップ</h3><div class="cm-box"><button type="button" class="cm-row" data-setting-action="backup">バックアップを保存</button><button type="button" class="cm-row" data-setting-action="restore">バックアップから読み込む</button></div></section><section class="cm-group" ><h3>データ管理</h3><div class="cm-box"><button type="button" class="cm-row" data-setting-action="trash">ゴミ箱</button><button type="button" class="cm-row" data-setting-action="rescue">端末データを緊急退避</button></div></section></div><div class="pgroup cm-group" id="syncGroup"><h3>同期</h3><p class="cm-note" id="settings-auth-wait" hidden>ログイン状態を確認中…</p>
       <div class="small cm-note" id="syncOff" hidden>同期未設定のため、この端末にのみ保存されます。</div>
       <div id="syncOut" class="sybox" hidden>
         <div id="syFields" class="lgbox"></div>
@@ -1607,26 +1607,26 @@ function createWritingSettingsMenu(o){
   <div class="panel" role="dialog" aria-labelledby="helpTitle">
     <div class="phead"><h2 id="helpTitle">ヘルプ</h2><button id="hpClose" type="button" class="xclose" aria-label="閉じる" title="閉じる"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M3.5 3.5l9 9M12.5 3.5l-9 9" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" fill="none"/></svg></button></div>
     <table class="htbl common-help-table">
-      <tr><th scope="row">本文・見出し</th><td>帯のボタン、または⌘1・⌘2で段落の種類を変更</td></tr>
-      <tr><th scope="row">ルビ・傍点</th><td>文字を選択して帯の「ルビ」「傍点」。記法：｜親文字《よみ》、《《傍点を付ける文字》》</td></tr>
-      <tr><th scope="row">改ページ</th><td>帯の「改ページ」でカーソル位置から次のページへ</td></tr>
+      <tr><th scope="row">本文・見出し</th><td>ツールバーのボタン、または⌘1・⌘2で段落の種類を変更</td></tr>
+      <tr><th scope="row">ルビ・傍点</th><td>文字を選択してツールバーの「ルビ」「傍点」。記法：｜親文字《よみ》、《《傍点を付ける文字》》</td></tr>
+      <tr><th scope="row">改ページ</th><td>ツールバーの「改ページ」でカーソル位置から次のページへ</td></tr>
       <tr><th scope="row">元に戻す</th><td>⌘Z（やり直し：⇧⌘Z）</td></tr>
-      <tr><th scope="row">ページの移動</th><td>帯の矢印で1ページまたは10ページずつ移動</td></tr>
+      <tr><th scope="row">ページの移動</th><td>ツールバーの矢印で1ページまたは10ページずつ移動</td></tr>
       <tr><th scope="row">目次</th><td>段落を「見出し」にすると目次に表示。見出しを押すとその位置へ移動。行をドラッグ（タッチでは長押し）すると、次の見出しまでの本文ごと並べ替え</td></tr>
       <tr><th scope="row">人物</th><td>人物タブの「＋追加」で、人物一覧に登場人物を1人ずつ、人物設定に人物ごとの設定を1枚ずつ登録（Shift＋Enterで改行）。人物一覧はドラッグして並べ替え（タッチでは長押し）</td></tr>
       <tr><th scope="row">メモ</th><td>メモタブで原稿ごとのメモを登録。Shift＋Enterで改行。書き出しには含めない</td></tr>
-      <tr><th scope="row">検索</th><td>検索タブまたは⌘F。Enterで次へ、⇧Enterで前へ。置き換えも可能</td></tr>
+      <tr><th scope="row">検索</th><td>検索タブまたは⌘F。Enterで次へ、⇧Enterで前へ。置き換えも可能。「検索の結果」の項目を押すと該当箇所へ移動。「表示」「隠す」で結果一覧と本文の検索語の色付けを切り替える</td></tr>
       <tr><th scope="row">校正</th><td>校正タブで記号・空白・ルビ・傍点・字下げの誤りを確認。本文に波線を表示</td></tr>
-      <tr><th scope="row">ルビの一覧</th><td>検索タブでルビを一覧表示。親文字ごとに読みの違いを確認</td></tr>
+      <tr><th scope="row">ルビの一覧</th><td>検索タブでルビを一覧表示。原稿の順・親文字ごとに切り替え、読みの違いを確認</td></tr>
       <tr><th scope="row">文字数</th><td>右上に文字数・原稿用紙換算枚数（20字×20行）を表示。改行・ルビの読み等は除外</td></tr>
-      <tr><th scope="row">書式</th><td>書式アイコンから字詰め・書体・ページ番号・行番号などを設定。配色は設定から変更</td></tr>
+      <tr><th scope="row">書式</th><td>書式アイコンから字詰め・書体・ページ番号・行番号などを設定。行番号は各ページで5行ごとに表示。配色は設定から変更</td></tr>
       <tr><th scope="row">表紙・登場人物表・あらすじ</th><td>書式アイコンから追加。本文の文字数には含めない</td></tr>
       <tr><th scope="row">読み込み・書き出し</th><td>原稿メニューでテキストの読み込み・書き出し、PDF（A4横）</td></tr>
-      <tr><th scope="row">保存・同期</th><td id="saveRow">端末に自動保存。ログイン中は原稿を同期。履歴・ゴミ箱は端末のみ</td></tr>
+      <tr><th scope="row">保存・同期</th><td id="saveRow">端末に自動保存。ログイン中は原稿を同期。履歴・ゴミ箱は同期しない</td></tr>
       <tr><th scope="row">以前の版</th><td>原稿メニューから自動保存された版を確認・復元。重要な版は固定保存できる</td></tr>
-      <tr><th scope="row">ゴミ箱</th><td>設定から削除した原稿を確認。原則30日間保管し、復元・完全削除が可能</td></tr>
-      <tr><th scope="row">バックアップ</th><td id="bakRow">設定からJSON形式で保存・読み込み</td></tr>
-    <tr><th scope="row">緊急退避</th><td>端末保存に失敗したときは設定から編集中の原稿をJSON形式で退避</td></tr>
+      <tr><th scope="row">ゴミ箱</th><td>設定の「データ管理」→「ゴミ箱」から削除した原稿を確認。原則30日間保管し、復元・完全削除が可能</td></tr>
+      <tr><th scope="row">バックアップ</th><td id="bakRow">設定の「バックアップ」からJSON形式で保存・読み込み。原稿・履歴・ゴミ箱も保存対象</td></tr>
+      <tr><th scope="row">緊急退避</th><td>端末保存に失敗したときは、設定の「データ管理」→「端末データを緊急退避」から読み込み済みの原稿をJSON形式で退避。履歴・ゴミ箱は対象外</td></tr>
     </table>
   </div>
 </div>
@@ -1640,7 +1640,7 @@ function createWritingSettingsMenu(o){
   <button id="pBackup" type="button">バックアップを保存</button>
   <button id="pRestore" type="button">バックアップから読み込む</button>
   <button id="pTrash" type="button">ゴミ箱</button>
-  <button id="pRescue" type="button">編集中の原稿を緊急退避</button>
+  <button id="pRescue" type="button">端末データを緊急退避</button>
   <button id="syNow" type="button">今すぐ同期</button>
   <button id="syLogout" type="button">ログアウト</button>
   <button id="pTxt" type="button">テキストで書き出す</button>
@@ -5174,7 +5174,7 @@ $('fileIn').addEventListener('change',async()=>{
 });
 
 /* 共通バックアップ v1（Hongaki/Bunpitu） */
-const BAK=BackupV1, BAK_APP='bunpitu', BAK_VER='1.60.29', BAK_NAME='Bunpitu';
+const BAK=BackupV1, BAK_APP='bunpitu', BAK_VER='1.60.30', BAK_NAME='Bunpitu';
 function backupDoc(x){
   BAK.id(x.id); if(typeof x.d!=='string') BAK.fail('本文が不正です。');
   if(x.n!=null&&!BAK.obj(x.n)) BAK.fail('ノートが不正です。');
@@ -5215,7 +5215,7 @@ async function rescueLocal(){
     if(flushT){clearTimeout(flushT);flushT=0;const f=pendingIme;pendingIme=false;flush(f)}
     const data=rescueSnapshot(),raw=JSON.stringify(data,null,2);
     if(!data.docs.length){toast('退避できる原稿はありません。');return}
-    if(!confirm('現在メモリ上にある原稿（'+data.docs.length+'件）をJSONファイルに緊急退避します。\n履歴・ゴミ箱・端末固有の設定・クラウドにしかない原稿は含みません。通常のバックアップではありません。\n復旧後に「バックアップから読み込む」で追加できます。既存データは置き換えません。\n退避ファイルを保存しますか？'))return;
+    if(!confirm('現在アプリに読み込まれている原稿（'+data.docs.length+'件）をJSONファイルに緊急退避します。\n履歴・ゴミ箱・端末固有の設定・クラウドにしかない原稿は含みません。通常のバックアップではありません。\n復旧後に「バックアップから読み込む」で追加できます。既存データは置き換えません。\n退避ファイルを保存しますか？'))return;
     if(ownerLocked())return;
     const name=BAK.filename(BAK_NAME).replace('-backup-','-編集中データ退避-');
     if(await saveFile(name,raw,'application/json'))toast('退避ファイルを作成しました。保存先をご確認ください。',5000);
@@ -5225,7 +5225,7 @@ $('pRescue').addEventListener('click',rescueLocal);
 $('rescueNow').addEventListener('click',rescueLocal);
 $('pBackup').addEventListener('click',async()=>{
   try{
-    await saveLocalNow();if(saveErr==='local')BAK.fail('原稿を端末に保存できません。「編集中の原稿を緊急退避」をお使いください。');
+    await saveLocalNow();if(saveErr==='local')BAK.fail('原稿を端末に保存できません。「端末データを緊急退避」をお使いください。');
     const warnings=[],vault=await V.backup(),hs=vault.history;
     const data={app:BAK_APP,version:BAK_VER,docs:liveList().filter(r=>!r.sample).map(backupDoc),historySchema:2,trash:vault.trash};
     const pack=await BAK.pack(BAK_APP,BAK_VER,data,hs||[],{},warnings,{documents:true,history:'端末のみ',settings:'端末固有設定は対象外'});
@@ -5539,7 +5539,7 @@ const settingsMenu=createWritingSettingsMenu({
   anchor:()=>$('bDocs'),locked:ownerLocked,theme:()=>themeKey,
   setTheme:v=>$('themeSel').querySelector('[data-theme="'+v+'"]').click(),
   backup:()=>$('pBackup').click(),restore:()=>$('pRestore').click(),
-  trash:()=>$('pTrash').click(),rescue:()=>$('pRescue').click(),rescueLabel:'編集中の原稿を緊急退避',
+  trash:()=>$('pTrash').click(),rescue:()=>$('pRescue').click(),rescueLabel:'端末データを緊急退避',
   sync:()=>openSync(),help:()=>$('settings-help-open').click()
 });
 /* 原稿・書式・設定のツールバーからメニューを開く */
