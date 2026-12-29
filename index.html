@@ -1497,7 +1497,7 @@ function createWritingSettingsMenu(o){
   <section class="tab" id="tabToc">
     <div class="tabhead" id="olMeta" hidden><span id="olCount"></span><span>節ごとの文字数</span></div>
     <ol id="olList"></ol>
-    <p class="small" id="olEmpty" hidden>見出しはまだありません。</p>
+    <p class="small" id="olEmpty" hidden>見出しはまだありません</p>
   </section>
 
   <section class="tab" id="tabPeople" hidden>
@@ -1637,7 +1637,7 @@ function createWritingSettingsMenu(o){
 </div>
 <!-- メニューの項目が操作する部品（画面には出さない） -->
 <div id="stash" hidden>
-  <span id="verLine">Version 1.60.32</span>
+  <span id="verLine">Version 1.60.33</span>
   <button id="fPrev" type="button">前へ</button>
   <button id="fNext" type="button">次へ</button>
   <button id="pNew" type="button">新しい原稿</button>
@@ -5172,7 +5172,7 @@ $('fileIn').addEventListener('change',async()=>{
 });
 
 /* 共通バックアップ v1（Hongaki/Bunpitu） */
-const BAK=BackupV1, BAK_APP='bunpitu', BAK_VER='1.60.32', BAK_NAME='Bunpitu';
+const BAK=BackupV1, BAK_APP='bunpitu', BAK_VER='1.60.33', BAK_NAME='Bunpitu';
 function backupDoc(x){
   BAK.id(x.id); if(typeof x.d!=='string') BAK.fail('本文が不正です。');
   if(x.n!=null&&!BAK.obj(x.n)) BAK.fail('ノートが不正です。');
