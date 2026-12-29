@@ -1029,8 +1029,15 @@ body{background:var(--bar)}
 :is(#lList,#lints) .proof-item .k{display:block;font:400 14px/1.5 var(--wu-font);color:var(--accent);white-space:normal;overflow-wrap:anywhere}
 :is(#lList,#lints) .proof-item .s{display:block;font:400 12px/1.5 var(--wu-font);overflow-wrap:anywhere;word-break:normal}
 :is(#lList,#lints) .proof-item mark{background:var(--hit);color:inherit;border-radius:2px;box-shadow:none}
-#tabToc #olList:empty{display:none}
-#tabToc #olEmpty{margin:0;padding:0 4px}
+/* 柱・目次：空表示と一覧の共通基準。柱番号、場面情報、節の文字数と行構成は各アプリの仕様を維持。 */
+:is(#tabScenes,#tabToc) #olList:empty{display:none}
+:is(#tabScenes,#tabToc) #olEmpty{margin:0;padding:0 4px;font:400 12px/1.6 var(--wu-font);color:var(--wu-muted)}
+:is(#tabScenes,#tabToc) #olMeta{padding:0 4px;font:400 12px/1.5 var(--wu-font);color:var(--wu-muted)}
+:is(#tabScenes,#tabToc) #olList{gap:0}
+:is(#tabScenes,#tabToc) #olList button[data-i]{padding:8px 6px;border-radius:5px;line-height:1.5;column-gap:8px}
+:is(#tabScenes,#tabToc) #olList .t{font:400 14px/1.5 var(--wu-font);color:var(--ink)}
+:is(#tabScenes,#tabToc) #olList :is(.n,.m){font:400 12px/1.5 var(--wu-font);color:var(--wu-muted);font-variant-numeric:tabular-nums}
+:is(#tabScenes,#tabToc) #olList li.cur button[data-i],:is(#tabScenes,#tabToc) #olList button[data-i]:hover{background:var(--pill)}
 /* パネル入力欄・件数：人物とメモの共通表示 */
 .panel-entry-head{min-height:32px;gap:8px;padding:0 2px}
 .panel-entry-head b{font:700 14px/1.5 var(--wu-font);color:var(--ink);letter-spacing:0}
@@ -1630,7 +1637,7 @@ function createWritingSettingsMenu(o){
 </div>
 <!-- メニューの項目が操作する部品（画面には出さない） -->
 <div id="stash" hidden>
-  <span id="verLine">Version 1.60.31</span>
+  <span id="verLine">Version 1.60.32</span>
   <button id="fPrev" type="button">前へ</button>
   <button id="fNext" type="button">次へ</button>
   <button id="pNew" type="button">新しい原稿</button>
@@ -3236,7 +3243,7 @@ function updatePanels(){
   const sig=items.map(x=>x.i+':'+x.pid+':'+x.text).join('\u0000')+'|'+(K?K.gen:-1);
   if(sig!==olSig){
     olSig=sig; olItems=items;
-    $('olCount').textContent=items.length?'見出し '+items.length:'';
+    $('olCount').textContent=items.length?items.length+'件':'';
     $('olMeta').hidden=!items.length;
     $('olList').innerHTML=items.map((x,k)=>{
       /* 1.50：Writer の構造と同じ1行（見出し・右に次の見出しまでの文字数）。枚数は、押さえたときの説明に出す */
@@ -5165,7 +5172,7 @@ $('fileIn').addEventListener('change',async()=>{
 });
 
 /* 共通バックアップ v1（Hongaki/Bunpitu） */
-const BAK=BackupV1, BAK_APP='bunpitu', BAK_VER='1.60.31', BAK_NAME='Bunpitu';
+const BAK=BackupV1, BAK_APP='bunpitu', BAK_VER='1.60.32', BAK_NAME='Bunpitu';
 function backupDoc(x){
   BAK.id(x.id); if(typeof x.d!=='string') BAK.fail('本文が不正です。');
   if(x.n!=null&&!BAK.obj(x.n)) BAK.fail('ノートが不正です。');
