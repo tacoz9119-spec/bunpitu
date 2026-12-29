@@ -200,7 +200,7 @@ html.gothic{--f-ms:"GK Sans","Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Got
 html.wregular{--f-w:400}
 html.wmedium{--f-w:500}
 body{background:var(--desk);color:var(--ink);font-family:var(--f-ui)}
-body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:30;background:var(--bar)}
+@media screen{body::before{content:"";position:fixed;inset:0 0 auto;height:max(1px,env(safe-area-inset-top,0px));z-index:30;background:var(--bar);pointer-events:none}}
 
 .bar{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:var(--bar);border-bottom:1px solid var(--edge);
   padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:8px;
@@ -337,31 +337,8 @@ html.nolint #lint{display:none}
 .pno{position:absolute;left:0;right:0;text-align:center;
   font-size:max(11px,calc(var(--cell)*.4));color:var(--muted);font-variant-numeric:tabular-nums}
 
-#topInfo{display:none}
-/* iPadOS 26 のホーム画面のアプリでは、画面の最上部に固定された無地の帯がないと、上端に来た表示がぼかされる。
-   上部に貼り付く作り（sticky）のツールバーでは、無地の帯として扱われない端末があるため、iPadのアプリではツールバーを画面の最上部に固定し、
-   その高さの分だけ原稿を下げる */
-html.ipadapp{padding-top:0}
-html.ipadapp .bar{position:fixed;top:0;left:0;right:0}
-html.ipadapp header.bar{padding-top:calc(env(safe-area-inset-top,0px) + 8px + max(0px, 22px - env(safe-area-inset-top,0px)))}
+/* 共通上端処理：OSの安全領域だけを確保し、通常のstickyツールバーを使う。 */
 
-html.ipadapp body{padding-top:var(--barh,56px)}
-html.ipadapp .stats{display:none}
-html.ipadapp #topInfo{display:flex;align-items:center;gap:12px;position:absolute;top:env(safe-area-inset-top,0px);left:max(16px,env(safe-area-inset-left,0px));right:max(16px,env(safe-area-inset-right,0px));
-  height:calc(4px + max(0px, 22px - env(safe-area-inset-top,0px)));font-size:11px;line-height:1.2;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap;pointer-events:none}
-html.ipadapp #topInfo b{color:var(--ink);font-weight:700}
-#tiLeft,#tiRight{flex:1 1 0;min-width:0;overflow:hidden;text-overflow:ellipsis}
-#tiRight{text-align:right}
-#tiScene{flex:0 1 auto;max-width:44%;overflow:hidden;text-overflow:ellipsis;color:var(--ink)}
-
-/* iPadのホーム画面のアプリでは、画面の最上部（時計などが出る帯）をクリック・タップすると、iPadが原稿をいちばん上までスクロールする。
-   ツールバーのボタンの上の端がこの帯にかかっていたため、ボタンを押したつもりでも上に飛ぶことがあった。ボタンをこの帯より下に下げる */
-@media (display-mode: standalone){
-  /* ボタンの上の端を、画面の上から30pxの位置にする（24pxでは上の端を押すと飛んだ。下の余白は8pxから6pxに詰める） */
-  html.ipad .bar{padding-top:calc(8px + max(0px, 22px - env(safe-area-inset-top,0px)));padding-bottom:6px}
-
-
-}
 
 .ch{position:absolute;width:var(--cell);height:var(--cell);
   right:calc(var(--padx,var(--pad)) + var(--c)*var(--step));top:calc(var(--pad) + var(--r)*var(--cell));
@@ -494,7 +471,7 @@ html.show-lno .lnos{display:block}
   .tools button.pg{min-width:30px;padding:0 4px}
   .sep{margin:6px 2px}
 }
-@media (max-width:1100px){ #title{flex-basis:16vw} html:not(.ipadapp) #title{flex-basis:11vw;min-width:80px} }
+@media (max-width:1100px){ #title{flex-basis:16vw} html #title{flex-basis:11vw;min-width:80px} }
 /* メモの箱は、パネルの残りの高さいっぱいに広げる（画面の大きさに合わせて伸び縮み） */
 #plotBox{flex:1 1 auto;min-height:0}
 #nt-plot{flex:1 1 auto;min-height:12em;resize:none}
@@ -598,13 +575,11 @@ html.ipadapp.syncwait main{opacity:1}   /* iPadのアプリでは、原稿を薄
    例外：原稿のページの上に描くもの、原稿の文をそのまま見せる部分、題名の欄の文字、左パネルの2段・3段の一覧の形、
    目次のつまみ、「編集中」の札、原稿の一覧の形 */
 
-/* 上部の帯：32pxのボタンが入って、線を含めて55px（Mac・iPad と iPhone の Safari）。
-   iPad のホーム画面のアプリ（ボタンの上端31px）は、これまでの指定のまま */
-html:not(.ipadapp) .bar{padding-block:7px}   /* 40pxの道具の帯＋上下7px＋線1px＝55px（Version 1.22） */
+/* 上部の帯：32pxのボタンが入って、線を含めて55px。 */
+html .bar{padding-block:7px}   /* 40pxの道具の帯＋上下7px＋線1px＝55px（Version 1.22） */
 #title{height:32px;box-sizing:border-box}   /* 下線だけの欄：文字は18px・太さふつうのまま（例外） */
 .stats,#sSave{font-size:12px}
 .stats{line-height:1.25}   /* 2行で32pxに収め、帯を55pxに保つ */
-html.ipadapp #topInfo{font-size:12px}
 
 /* 押すもの：高さ32px・文字14px・角6px・左右の余白12px */
 .tools button,.panel button{min-height:32px;font-size:13px;border-radius:6px}   /* 枠のあるボタンの文字は13px（Tebikae 1.26 の文字の大きさのルール） */
@@ -729,22 +704,22 @@ button.lnk,.panel button.lnk{min-height:0;padding:0;border:0;border-radius:0;bac
 #title:hover{border-bottom-color:var(--edge)}
 #title:focus{border-bottom-color:var(--rule)}
 /* 同期の状態：右端の表示（換算・字数）の右に、6pxあけて雲の記号で示す（同期済み・同期中・同期なし・エラー）。マウスを載せると文字で説明が出る。
-   右端には、枚数・字数の1行を残す（選んでいるときだけ、2行目に「選択中」を出す）。iPadのホーム画面のアプリは、これまでどおり画面の最上部に文字で出す */
+   右端には、枚数・字数の1行を残す（選んでいるときだけ、2行目に「選択中」を出す） */
 #syncMark{grid-column:2;grid-row:1;display:inline-flex;align-items:center;justify-content:center;width:18px;height:28px;color:var(--muted);cursor:default}   /* 右端の表示の右に6pxあけて置く（Version 1.23） */
 #syncMark svg{width:18px;height:18px}
 #syncMark .m{display:none}
 #syncMark[data-st="done"] .m-done,#syncMark[data-st="busy"] .m-busy,#syncMark[data-st="off"] .m-off,#syncMark[data-st="err"] .m-err{display:inline}
 #syncMark[data-st="err"]{color:var(--accent)}
-html:not(.ipadapp) #sSave{display:none}
+html #sSave{display:none}
 #sLine2>span:not([hidden])~span:not([hidden])::before{content:"・"}
-html:not(.ipadapp) #sLine2:not(:has(>#sSel:not([hidden]))){display:none}
+html #sLine2:not(:has(>#sSel:not([hidden]))){display:none}
 /* 右端の表示：1行目（換算・字数）と2行目（選択中・文庫）を左の列に、雲の記号を右の列に並べる */
-html:not(.ipadapp) .stats{display:grid;grid-template-columns:auto auto;column-gap:6px;row-gap:2px;align-items:center;align-content:center;justify-items:end}
+html .stats{display:grid;grid-template-columns:auto auto;column-gap:6px;row-gap:2px;align-items:center;align-content:center;justify-items:end}
 .stats>span:not(#syncMark){grid-column:1}
-html:not(.ipadapp) .stats:has(#sSel:not([hidden])) #syncMark{grid-row:1 / span 2}   /* 2行目があるときは、2行の中央に置く */
+html .stats:has(#sSel:not([hidden])) #syncMark{grid-row:1 / span 2}   /* 2行目があるときは、2行の中央に置く */
 /* 幅の狭い画面：道具の帯が1行に収まるよう、題名の欄を少し狭める */
-@media (max-width:1240px){ html:not(.ipadapp) #title{flex-basis:15vw} .tools .sep{margin:0 3px} }
-@media (max-width:1100px){ html:not(.ipadapp) #title{flex-basis:8vw;min-width:72px} .tools{padding:4px 0} }
+@media (max-width:1240px){ html #title{flex-basis:15vw} .tools .sep{margin:0 3px} }
+@media (max-width:1100px){ html #title{flex-basis:8vw;min-width:72px} .tools{padding:4px 0} }
 /* 道具の帯は、題名の欄のすぐ右から始める（Hongaki 1.64 と同じ。Version 1.24） */
 /* ===== 「原稿」「外見」「その他」のメニュー（Googleドキュメント風。Hongaki 1.64 と同じ。Version 1.24） =====
    押したボタンの下に開く。行の高さは32px（iPadは指で押しやすいよう40px）、文字は14px、角丸は10px */
@@ -777,7 +752,7 @@ html.ipad .mm .mrow,html.ipad .mm .mcho,html.ipad .mm .mcho button{height:40px;m
 /* メニューの幅は、いちばん長い行に合わせて広げ、選ぶ項目の行が見切れないようにする（Version 1.25） */
 .mm{width:max-content;max-width:calc(100vw - 16px)}
 /* 右端の枚数・文字数の表示（iPadのホーム画面のアプリで最上部に出す表示も含む）は、数字を太字にしない。色は少し濃いまま（Version 1.25） */
-.stats b,html #topInfo b,html.ipadapp #topInfo b{font-weight:400}
+.stats b{font-weight:400}
 /* 選ぶ項目の行の名前の欄は、幅の計算でも5.2emを確保する（Safariで見切れないように。Version 1.26） */
 .mm .mcho .mlb{width:5.2em;min-width:5.2em}
 .mm .mcho .mtb{flex:0 0 auto}
@@ -884,16 +859,6 @@ html.ipad #docList.dlist button,html.ipad #histList.dlist button[data-k],html.ip
 .rbpop button.lnk{min-height:0;padding:0;border:0;background:transparent;color:var(--accent);text-decoration:underline;font-size:12px;cursor:pointer}
 @media (prefers-color-scheme: dark){ :root:not([data-theme="light"]) .rbpop{box-shadow:0 6px 24px rgba(0,0,0,.5)} }
 :root[data-theme="dark"] .rbpop{box-shadow:0 6px 24px rgba(0,0,0,.5)}
-
-/* ---------- iPadのアプリ：上の余白の表示と雲のアイコン（Version 1.33） ----------
-   上の余白：右端に「選択中・文庫のページ数」と「換算の枚数・文字数」（中央は今いる章のまま）。保存の状態の文字は出さない。
-   保存・同期の状態は、タイトルから設定までの帯の右端に、Mac と同じ雲のアイコンで示す（Kousei・Tebikae と同じ） */
-html.ipadapp #sSave{display:none}
-html.ipadapp #tiRight{display:flex;justify-content:flex-end;align-items:center;gap:12px;white-space:nowrap}
-html.ipadapp #tiRight>span{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis}
-html.ipadapp #sLine2:not(:has(>#sSel:not([hidden]))){display:none}
-html.ipadapp .stats{display:flex;flex-direction:row;align-items:center;justify-content:flex-end}
-html.ipadapp #syncMark{display:inline-flex}
 
 /* 左パネルとタブ（Version 1.37・Writer 1.12と同じ）
    幅245px、左右の余白12px（右は区切り線1pxを含めずに12px）で、タブを並べられる幅は220px。
@@ -1501,7 +1466,6 @@ function createWritingSettingsMenu(o){
     <button class="ico menu-icon" id="bLook" type="button" aria-label="書式" title="書式" aria-haspopup="menu" aria-expanded="false"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7V4h16v3M9 20h6M12 4v16"/></svg></button>
     <button class="ico menu-icon" id="bDocs" type="button" aria-label="設定" title="設定" aria-haspopup="menu" aria-expanded="false"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg></button>
   </div>
-  <div id="topInfo"><span id="tiLeft"></span><span id="tiScene"></span><span id="tiRight"></span></div>
   <div class="stats" aria-live="polite">
     <span>換算<b id="sMai">0</b>枚・<b id="sNet">0</b>文字</span>
     <span id="sLine2"><span id="sSel" hidden>選択中 <b id="sSelNet">0</b>文字</span><span id="sSave">接続中…</span></span>
@@ -3011,7 +2975,8 @@ function resize(){
   const pageW=sheets.clientWidth;
   const eb=document.getElementById('edgeBand'), barH=Math.max(document.querySelector('.bar').offsetHeight,eb&&getComputedStyle(eb).display!=='none'?eb.offsetHeight:0);
   root.style.setProperty('--barh',barH+'px');
-  const pageH=Math.max(200,viewH()-barH-GAP*2);
+  const topInset=root.classList.contains('ipadapp')?(parseFloat(getComputedStyle(root).paddingTop)||0):0;
+  const pageH=Math.max(200,viewH()-barH-topInset-GAP*2);
   let cell=pageH/(ROWS+3), per=PER_SET;   /* ページの高さ＝余白1字＋1行の字数＋ぶら下げ・ページ番号2字 */
   if(per){ const byW=pageW/(MINX*2+1+LH*(per-1)); cell=Math.min(cell,byW); }
   cell=Math.max(10,Math.min(64,Math.floor(cell)));
@@ -3283,7 +3248,6 @@ function updatePanels(){
     $('olEmpty').hidden=items.length>0;
   }
   let cur=-1; olItems.forEach((x,k)=>{ if(x.i<=caret) cur=k; });
-  { const ts=$('tiScene'); if(ts){ const t=cur>=0?(olItems[cur].text||'（見出しの文言なし）'):''; if(ts.textContent!==t) ts.textContent=t; } }
   [...$('olList').children].forEach((li,k)=>li.classList.toggle('cur',k===cur));
   /* 人物・メモ：原稿を切り替えたときだけ書き直す */
   if(pplFor!==curId){ pplFor=curId; migratePeople(); }
@@ -4105,12 +4069,8 @@ function toggleEmph(){
    どちらも、確定前後に続けて届く入力の通知は1回分にまとめてから反映する（途中の状態で原稿を書き換えない）。 */
 const IPAD=navigator.maxTouchPoints>1;
 if(IPAD) document.documentElement.classList.add('ipad');
-/* iPadのホーム画面のアプリ：ツールバーの上の余白（押すと一番上に戻るため、ボタンは置けない場所）に、
-   枚数・文字数（左）、今いる章（中央）、選択中の文字数と保存の状態（右）を表示する。Mac とブラウザのタブでは、これまでどおり右上に出す */
-try{ if(IPAD&&matchMedia('(display-mode: standalone)').matches){
-  document.documentElement.classList.add('ipadapp');
-  const st=document.querySelector('.stats'); $('tiRight').appendChild($('sLine2')); $('tiRight').appendChild(st.firstElementChild); /* 1.33：枚数・文字数も右端へ。保存の状態は帯の右端の雲で示す */
-} }catch(e){}
+/* iPadホーム画面版では、同期中も既存の上端ぼかし回避を保つ。 */
+try{if(IPAD&&(matchMedia('(display-mode: standalone)').matches||navigator.standalone))document.documentElement.classList.add('ipadapp')}catch(e){}
 let lastVal=S, flushT=0, imeOn=false;
 const imeEl=$('ime');
 function resetTA(){ ta.value=S; lastVal=S; ta.classList.remove('clip'); try{ ta.setSelectionRange(1,1); }catch(e){} }
@@ -5214,7 +5174,7 @@ $('fileIn').addEventListener('change',async()=>{
 });
 
 /* 共通バックアップ v1（Hongaki/Bunpitu） */
-const BAK=BackupV1, BAK_APP='bunpitu', BAK_VER='1.60.28', BAK_NAME='Bunpitu';
+const BAK=BackupV1, BAK_APP='bunpitu', BAK_VER='1.60.29', BAK_NAME='Bunpitu';
 function backupDoc(x){
   BAK.id(x.id); if(typeof x.d!=='string') BAK.fail('本文が不正です。');
   if(x.n!=null&&!BAK.obj(x.n)) BAK.fail('ノートが不正です。');
