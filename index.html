@@ -1493,10 +1493,12 @@ function createWritingSettingsMenu(o){
 
 /* Shared panel gap between sections, not between the heading and its own list. */
 :root #outline{gap:var(--wu-panel-gap)}
-:root #tabNotes,:root #tabPeople{gap:var(--wu-panel-gap)}
+:root #outline>section.tab{gap:var(--wu-panel-gap)}
+:root #castList .crow+.panel-entry{margin-top:var(--wu-list-gap)}
+:root #castList .panel-entry:has(+.crow){margin-bottom:var(--wu-list-gap)}
 :root #castBox{padding-bottom:var(--wu-panel-gap);margin-bottom:0;border-bottom-color:var(--wu-hair)}
 :root #tabFind .fbox{gap:var(--wu-panel-gap)}
-:root #tabFind .search{height:var(--wu-search-height)}
+:root #tabFind .search{box-sizing:border-box;height:var(--wu-search-height)}
 :root :is(#memoList,#psetList){gap:var(--wu-list-gap)}
 </style>
 <style id="editor-ui-typography">
@@ -1760,7 +1762,7 @@ function createWritingSettingsMenu(o){
 </div>
 <!-- メニューの項目が操作する部品（画面には出さない） -->
 <div id="stash" hidden>
-  <span id="verLine">Version 1.60.37</span>
+  <span id="verLine">Version 1.60.38</span>
   <button id="fPrev" type="button">前へ</button>
   <button id="fNext" type="button">次へ</button>
   <button id="pNew" type="button">新しい原稿</button>
@@ -5295,7 +5297,7 @@ $('fileIn').addEventListener('change',async()=>{
 });
 
 /* 共通バックアップ v1（Hongaki/Bunpitu） */
-const BAK=BackupV1, BAK_APP='bunpitu', BAK_VER='1.60.37', BAK_NAME='Bunpitu';
+const BAK=BackupV1, BAK_APP='bunpitu', BAK_VER='1.60.38', BAK_NAME='Bunpitu';
 function backupDoc(x){
   BAK.id(x.id); if(typeof x.d!=='string') BAK.fail('本文が不正です。');
   if(x.n!=null&&!BAK.obj(x.n)) BAK.fail('ノートが不正です。');
