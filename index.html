@@ -880,7 +880,10 @@ html.ipad #docList.dlist button,html.ipad #histList.dlist button[data-k],html.ip
 #outline .clist .crow:hover{background:var(--pill)}
 #outline #castList .crow{cursor:grab;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 #outline #castList.list-sorting .crow{transition:transform .15s ease}
+#outline .plist .pcard{cursor:grab;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+#outline .plist.list-sorting .pcard{transition:transform .15s ease}
 #outline #castList .crow.list-dragging{cursor:grabbing;transition:none;position:relative;z-index:2;background:var(--paper);border-radius:5px;box-shadow:0 2px 6px rgba(0,0,0,.12),0 8px 20px rgba(0,0,0,.14)}
+#outline .plist .pcard.list-dragging{cursor:grabbing;transition:none;position:relative;z-index:2;background:var(--paper);border-radius:5px;box-shadow:0 2px 6px rgba(0,0,0,.12),0 8px 20px rgba(0,0,0,.14)}
 
 html.ipad #outline .clist .crow{min-height:32px;padding:5px 4px}
 .clist .bform{background:var(--desk);border-radius:5px;padding:7px 10px;margin:2px 0}
@@ -1754,8 +1757,8 @@ function createWritingSettingsMenu(o){
       <tr><th scope="row">元に戻す</th><td>⌘Z（やり直し：⇧⌘Z）</td></tr>
       <tr><th scope="row">ページの移動</th><td>ツールバーの矢印で1ページまたは10ページずつ移動</td></tr>
       <tr><th scope="row">目次</th><td>段落を「見出し」にすると目次に表示。見出しを押すとその位置へ移動。行をドラッグ（タッチでは長押し）すると、次の見出しまでの本文ごと並べ替え</td></tr>
-      <tr><th scope="row">人物</th><td>人物タブの「＋追加」で、人物一覧に登場人物を1人ずつ、人物設定に人物ごとの設定を1枚ずつ登録（Shift＋Enterで改行）。人物一覧はドラッグして並べ替え（タッチでは長押し）</td></tr>
-      <tr><th scope="row">メモ</th><td>メモタブで原稿ごとのメモを登録。Shift＋Enterで改行。書き出しには含めない</td></tr>
+      <tr><th scope="row">人物</th><td>人物タブの「＋追加」で、人物一覧に登場人物を1人ずつ、人物設定に人物ごとの設定を1枚ずつ登録（Shift＋Enterで改行）。人物一覧・人物設定はドラッグして並べ替え（タッチでは長押し）</td></tr>
+      <tr><th scope="row">メモ</th><td>メモタブで原稿ごとのメモを登録。ドラッグして並べ替え（タッチでは長押し）。Shift＋Enterで改行。書き出しには含めない</td></tr>
       <tr><th scope="row">検索</th><td>検索タブまたは⌘F。検索語を入力すると結果一覧と本文の色付けを表示し、検索語を消すと解除。結果を押すと該当箇所へ移動。Enterで次へ、⇧Enterで前へ。置き換えも可能</td></tr>
       <tr><th scope="row">校正</th><td>校正タブで記号・空白・ルビ・傍点・字下げの誤りを確認。本文に波線を表示</td></tr>
       <tr><th scope="row">ルビの一覧</th><td>検索タブの「ルビの一覧」を表示すると、本文の該当箇所に朱の線を表示。ルビがあるときは原稿の順・親文字ごとに切り替え、読みの違いを確認。「隠す」で一覧と朱の線を解除</td></tr>
@@ -1773,7 +1776,7 @@ function createWritingSettingsMenu(o){
 </div>
 <!-- メニューの項目が操作する部品（画面には出さない） -->
 <div id="stash" hidden>
-  <span id="verLine">Version 1.60.41</span>
+  <span id="verLine">Version 1.60.42</span>
   <button id="fPrev" type="button">前へ</button>
   <button id="fNext" type="button">次へ</button>
   <button id="pNew" type="button">新しい原稿</button>
@@ -3623,6 +3626,12 @@ function psetCommit(){
   }
 }
 function psetMove(i,d){ const L=psetList(), j=i+d; if(j<0||j>=L.length) return i; [L[i],L[j]]=[L[j],L[i]]; setPset(L); return j; }
+function canReorderPset(){return !castLocked()&&psetEdit<0&&!psetAdding}
+installListReorder($('psetList'),'.pcard',canReorderPset,(from,to,rows)=>{
+  const list=psetList();
+  if(!canReorderPset()||rows.length!==list.length||rows.some((r,i)=>+r.dataset.i!==i||r.textContent!==list[i]))return false;
+  list.splice(to,0,list.splice(from,1)[0]);setPset(list);return true;
+});
 $('psetAdd').addEventListener('click',()=>{ if(castLocked()) return; psetEdit=-1; psetAdding=true; renderPset(true); });
 $('psetList').addEventListener('click',e=>{
   if(psetSkipClick){ psetSkipClick=false; return; }
@@ -3708,6 +3717,12 @@ function memoCommit(){
   }
 }
 function memoMove(i,d){ const L=memoList(), j=i+d; if(j<0||j>=L.length) return i; [L[i],L[j]]=[L[j],L[i]]; setMemo(L); return j; }
+function canReorderMemo(){return !castLocked()&&memoEdit<0&&!memoAdding}
+installListReorder($('memoList'),'.pcard',canReorderMemo,(from,to,rows)=>{
+  const list=memoList();
+  if(!canReorderMemo()||rows.length!==list.length||rows.some((r,i)=>+r.dataset.i!==i||r.textContent!==list[i]))return false;
+  list.splice(to,0,list.splice(from,1)[0]);setMemo(list);return true;
+});
 function memoDel(i){ memoEdit=-1; setMemo(memoList().filter((_,k)=>k!==i)); toast('メモを1件削除しました'); }
 $('memoAdd').addEventListener('click',()=>{ if(castLocked()) return; memoEdit=-1; memoAdding=true; renderMemo(true); });
 $('memoList').addEventListener('click',e=>{
@@ -5308,7 +5323,7 @@ $('fileIn').addEventListener('change',async()=>{
 });
 
 /* 共通バックアップ v1（Hongaki/Bunpitu） */
-const BAK=BackupV1, BAK_APP='bunpitu', BAK_VER='1.60.41', BAK_NAME='Bunpitu';
+const BAK=BackupV1, BAK_APP='bunpitu', BAK_VER='1.60.42', BAK_NAME='Bunpitu';
 function backupDoc(x){
   BAK.id(x.id); if(typeof x.d!=='string') BAK.fail('本文が不正です。');
   if(x.n!=null&&!BAK.obj(x.n)) BAK.fail('ノートが不正です。');
