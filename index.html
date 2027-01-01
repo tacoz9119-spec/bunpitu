@@ -891,7 +891,7 @@ html.ipad #outline .clist .crow{min-height:32px;padding:5px 4px}
 #outline .clist .cops button.lnk{border:0;background:transparent;padding:0;min-height:0;font-size:12px;color:var(--ink);text-decoration:underline;width:auto}
 .clist .cempty{margin:0;padding:2px}
 #castBox{margin-bottom:0;padding-bottom:16px;border-bottom:1px solid var(--edge)}
-#psetBox{margin-top:12px;display:flex;flex-direction:column}
+#psetBox{display:flex;flex-direction:column}
 
 /* ===== ヘルプ（Version 1.42：Hongaki 1.81・Writer と同じ形）===== */
 #helpPanel .panel{width:min(720px,calc(100vw - 32px));max-width:none;gap:0}
@@ -918,7 +918,6 @@ html.ipad #outline .clist .crow{min-height:32px;padding:5px 4px}
 
 /* 人物・検索の区切り線（Version 1.45）：線の上8px・下4px（Writer と同じ） */
 #castBox{padding-bottom:8px}
-#psetBox{margin-top:-6px}                 /* タブの中の間隔10pxと合わせて4px */
 #tabFind .fhint{margin-bottom:0}
 
 /* 「＋追加」の入力欄と一覧のあいだは6px（1.46）。人物一覧は入力欄が一覧の最後に出るので、その上に6px */
@@ -1491,15 +1490,25 @@ function createWritingSettingsMenu(o){
 :root #fList .m{font-size:12px}
 :root #histList.dlist li.sel button[data-k],:root #docList.dlist li.cur button{background:var(--wu-selected)}
 
-/* Shared panel gap between sections, not between the heading and its own list. */
+/* Shared panel rhythm: section gaps, row padding and inline form separation. */
 :root #outline{gap:var(--wu-panel-gap)}
-:root #outline>section.tab{gap:var(--wu-panel-gap)}
-:root #castList .crow+.panel-entry{margin-top:var(--wu-list-gap)}
-:root #castList .panel-entry:has(+.crow){margin-bottom:var(--wu-list-gap)}
+:root #outline>section.tab{gap:var(--wu-panel-gap);padding-bottom:var(--wu-panel-gap);box-sizing:border-box}
 :root #castBox{padding-bottom:var(--wu-panel-gap);margin-bottom:0;border-bottom-color:var(--wu-hair)}
 :root #tabFind .fbox{gap:var(--wu-panel-gap)}
 :root #tabFind .search{box-sizing:border-box;height:var(--wu-search-height)}
-:root :is(#memoList,#psetList){gap:var(--wu-list-gap)}
+:root #outline :is(#castList,#memoList,#psetList,#olList,#pplList,#lList,#fList,#rList){row-gap:0}
+:root #outline :is(#castList,#memoList,#psetList)>:is(.crow,.pcard)+.panel-entry{margin-top:var(--wu-list-gap)}
+:root #outline :is(#castList,#memoList,#psetList)>.panel-entry:has(+:is(.crow,.pcard)){margin-bottom:var(--wu-list-gap)}
+:root #outline :is(#castList .crow,.plist .pcard,#olList button[data-i],#lList .proof-item,#fList button,#rList button){
+  box-sizing:border-box;padding-block:var(--wu-list-row-pad-block);min-height:32px
+}
+:root #outline #castList .crow{line-height:1.5}
+:root #outline :is(#olList button[data-i],#lList .proof-item,#fList button,#rList button){row-gap:var(--wu-entry-gap)}
+:root #outline #lList li{gap:var(--wu-entry-gap)}
+:root #outline #lList .lfix{margin-block:0}
+:root #tabFind #rSec{padding-top:var(--wu-panel-gap)}
+:root #outline :is(#pplEmpty,#lIgn){margin:0;padding:0 4px}
+:root #psetBox{margin-top:0}
 </style>
 <style id="editor-ui-typography">
 /* Kousei / Tebikae approved UI: A palette, W3/W4, 14/16/18px; side panels 14px.
@@ -1762,7 +1771,7 @@ function createWritingSettingsMenu(o){
 </div>
 <!-- メニューの項目が操作する部品（画面には出さない） -->
 <div id="stash" hidden>
-  <span id="verLine">Version 1.60.39</span>
+  <span id="verLine">Version 1.60.40</span>
   <button id="fPrev" type="button">前へ</button>
   <button id="fNext" type="button">次へ</button>
   <button id="pNew" type="button">新しい原稿</button>
@@ -5297,7 +5306,7 @@ $('fileIn').addEventListener('change',async()=>{
 });
 
 /* 共通バックアップ v1（Hongaki/Bunpitu） */
-const BAK=BackupV1, BAK_APP='bunpitu', BAK_VER='1.60.39', BAK_NAME='Bunpitu';
+const BAK=BackupV1, BAK_APP='bunpitu', BAK_VER='1.60.40', BAK_NAME='Bunpitu';
 function backupDoc(x){
   BAK.id(x.id); if(typeof x.d!=='string') BAK.fail('本文が不正です。');
   if(x.n!=null&&!BAK.obj(x.n)) BAK.fail('ノートが不正です。');
